@@ -42,8 +42,8 @@ namespace AniMorph
 
             // --- Update Noise Params ---
 
-            curr.noiseAmplFactor = animSpeed * Mathf.Min(1f, curr.posAvgLen * (1f + TwoThirds));
-            curr.noiseFreqStep = cfg.noiseFreq * animSpeed * dt;
+            var amplFactor = animSpeed * Mathf.Min(1f, curr.posAvgLen * (1f + TwoThirds));
+            var freqStep = cfg.noiseFreq * animSpeed * dt;
 
 
             // --- Update Offsets ---
@@ -52,11 +52,11 @@ namespace AniMorph
             //UpdateVelocityShock(ref cfg, ref curr, ref prev, dt, dtInv);
 
             if ((effects & Effect.Pos) != 0)
-                posOffset = GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv);
+                posOffset = GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
 
             if ((effects & Effect.Rot) != 0)
             {
-                rotOffset = GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv);
+                rotOffset = GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
             }
             else
             {
@@ -65,7 +65,7 @@ namespace AniMorph
             }
 
             if ((effects & Effect.Scl) != 0)
-                sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv);
+                sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv, amplFactor, freqStep);
 
 
             // --- Update Dots ---
@@ -87,17 +87,7 @@ namespace AniMorph
             // --- Prepare Application --- 
 
 
-            var posPositive = cfg.posAppPositive;
-            var posNegative = cfg.posAppNegative;
-
-            var posSignScale = new Vector3(
-                posOffset.x > 0f ? posPositive.x : posNegative.x,
-                posOffset.y > 0f ? posPositive.y : posNegative.y,
-                posOffset.z > 0f ? posPositive.z : posNegative.z
-                );
-
-            posOffset = Vector3.Scale(posOffset, posSignScale);
-
+            posOffset = ApplyVecSignScale(posOffset, cfg.posAppPositive, cfg.posAppNegative);
 
             var sclApp = cfg.sclApplication;
 
@@ -141,8 +131,8 @@ namespace AniMorph
                     animSpeed:     animSpeed,
                     animSpeedInv:  animSpeedInv,
                     animSpeedF:    animSpeedF,
-                    posOffset:     posOffset,
-                    posOffsetRot:  devPosOffsetRot,
+                    parentPosOffset:     posOffset,
+                    parentPosOffsetRot:  devPosOffsetRot,
                     rotOffset:     rotOffset,
                     sclOffset:     sclOffset
                     );

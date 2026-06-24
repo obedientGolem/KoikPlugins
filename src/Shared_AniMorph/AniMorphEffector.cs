@@ -36,14 +36,16 @@ namespace AniMorph
         private const string Neck_J = "cf_j_neck";
 
         // --- Shoulders ---
-        private const string ShldrL = "cf_s_shoulder02_L";
+        private const string ShldrL_S = "cf_s_shoulder02_L";
+        private const string ShldrL_J = "cf_j_shoulder_L";
         private const string Arm1L  = "cf_s_arm01_L";
         private const string Arm2L  = "cf_s_arm02_L";
         private const string Arm3L  = "cf_s_arm03_L";
         private const string FArm1L = "cf_s_forearm01_L";
         private const string FArm2L = "cf_s_forearm02_L";
 
-        private const string ShldrR = "cf_s_shoulder02_R";
+        private const string ShldrR_S = "cf_s_shoulder02_R";
+        private const string ShldrR_J = "cf_j_shoulder_R";
         private const string Arm1R  = "cf_s_arm01_R";
         private const string Arm2R  = "cf_s_arm02_R";
         private const string Arm3R  = "cf_s_arm03_R";
@@ -135,58 +137,84 @@ namespace AniMorph
 
 
             // --- Arms ---
-
+            
+            new(
+                name:           ShldrL_S,
+                allowedEffects: Effect.Pos,
+                posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                isLeft: true
+                ),
+            new(
+                name:           ShldrR_S,
+                allowedEffects: Effect.Pos,
+                posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds)
+                ),
+            new (
+                name:           Arm1L,
+                allowedEffects: Effect.Pos,
+                posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
+                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                isLeft: true
+                ),
+            new (
+                name:           Arm1R,
+                allowedEffects: Effect.Pos,
+                posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
+                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds)
+                ),
             new (
                 name:           Arm2L,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(TwoThirds, 2f, 1f),
-                posAppNegative: new Vector3(1f, 1f, OneThird),
+                posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
                 isLeft: true
                 ),
             new (
                 name:           Arm2R,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(1f, 2f, 1f),
-                posAppNegative: new Vector3(TwoThirds, 1f, OneThird)
+                posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                posAppNegative: new Vector3(0.5f, 0.5f, 0.5f)
                 ),
             new (
                 name:           Arm3L,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(1f + OneThird, OneThird, TwoThirds),
+                posAppPositive: new Vector3(OneThird, OneThird, OneThird),
                 posAppNegative: new Vector3(OneThird, OneThird, OneThird),
                 isLeft: true
                 ),
             new (
                 name:           Arm3R,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(OneThird, OneThird, TwoThirds),
-                posAppNegative: new Vector3(1f + OneThird, OneThird, OneThird)
+                posAppPositive: new Vector3(OneThird, OneThird, OneThird),
+                posAppNegative: new Vector3(OneThird, OneThird, OneThird)
                 ),
             new (
                 name:           FArm1L,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
-                posAppNegative: new Vector3(1f ,TwoThirds, TwoThirds),
+                posAppPositive: new Vector3(OneThird, OneThird, OneThird),
+                posAppNegative: new Vector3(OneThird ,OneThird, OneThird),
                 isLeft: true
                 ),
             new (
                 name:           FArm1R,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(1f, TwoThirds, TwoThirds),
-                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds)
+                posAppPositive: new Vector3(OneThird, OneThird, OneThird),
+                posAppNegative: new Vector3(OneThird ,OneThird, OneThird)
                 ),
             new (
                 name:           FArm2L,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
-                posAppNegative: new Vector3(1f, TwoThirds, TwoThirds),
+                posAppPositive: new Vector3(0.25f, 0.25f, 0.25f),
+                posAppNegative: new Vector3(0.25f, 0.25f, 0.25f),
                 isLeft: true
                 ),
             new (
                 name:           FArm2R,
                 allowedEffects: Effect.Pos,
-                posAppPositive: new Vector3(1f, OneThird, TwoThirds),
-                posAppNegative: new Vector3(TwoThirds, OneThird, TwoThirds)
+                posAppPositive: new Vector3(0.25f, 0.25f, 0.25f),
+                posAppNegative: new Vector3(0.25f, 0.25f, 0.25f)
                 ),
             // Children of 'Bust'   
             new (
@@ -208,6 +236,26 @@ namespace AniMorph
                 velSpringScl: 1f,
                 velDamping: 1f
                 ),
+
+            // Those 2 inherit position directly from Neck_J transform, which is a part of ribcage tandem.
+            //new (
+            //    name:           Neck_S,
+            //    allowedEffects: Effect.Pos,
+            //    posAppPositive: new Vector3(OneThird, OneThird, OneThird),
+            //    posAppNegative: new Vector3(OneThird, OneSixth, OneThird),
+            //    rotApplication: Vector3.one,
+            //    sclApplication: Vector3.one
+            //    ),
+            new (
+                name:           Head,
+                allowedEffects: Effect.Rot,
+                posAppPositive: Vector3.one,
+                posAppNegative: Vector3.one,
+                rotApplication: Vector3.one,
+                sclApplication: Vector3.one,
+                noiseRotF: new Vector3(1f, 1f, TwoThirds)
+                ),
+
             ];
         ///*
         // * Master, [ Slave1 ]
@@ -329,120 +377,112 @@ namespace AniMorph
                 new (
                     name:           Spine2,
                     allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-                    noiseRotF: new Vector3(1f, 1f, TwoThirds),
-                    noiseRotCfg: 1f + TwoThirds,
-                    velSpringScl: 0.5f,
-                    velDampingScl: 1f
 
+                    noiseRotF: new Vector3(1f, 1f, TwoThirds),
+                    noiseRotCfg: 1f
                     ),
                     [
                         new (
                             name:           Spine1,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-                            posAppPositive: new Vector3(1f, 1f, 1f),
-                            posAppNegative: new Vector3(1f, 1f, 1f)
+
+                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+
+                            forbidFx:       Fx.Impact | Fx.Freeze
                             ),
+
                         new (
                             name:           Spine3,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds), // new Vector3(TwoThirds, OneThird, OneThird),
-                            posAppNegative: new Vector3(TwoThirds, 1f, OneThird)  // new Vector3(TwoThirds, TwoThirds, OneThird),
+
+                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+
+                            posInhPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                            posInhNegative: new Vector3(TwoThirds, 1f, /*OneThird*/TwoThirds),
+
+                            forbidFx:       Fx.Impact | Fx.Freeze
                             ),
-                        //new (
-                        //    name:           Neck_J,
-                        //    allowedEffects: Effect.None,
-                        //    inheritEffects: Effect.Pos,
-                        //    posAppPositive: new Vector3(TwoThirds, 1f, 1f),
-                        //    posAppNegative: new Vector3(TwoThirds, 1f, 1f),
-                        //    noiseRotF:      new Vector3(1f, 1f, TwoThirds),
-                        //    noiseRotCfg:    1f,
-                        //    inheritPosF:    TwoThirds,
-                        //    initAnimRot:    true
-                        //    ),
+
+                        new (
+                            name:           Neck_J,
+                            allowedEffects: Effect.Pos,
+                            inheritEffects: Effect.Pos,
+
+                            posAppPositive: new Vector3(0.5f, 0.5f, 1f),
+                            posAppNegative: new Vector3(0.5f, 0.5f, 1f),
+
+                            posInhPositive: new Vector3(1f, 1f, 1f),
+                            posInhNegative: new Vector3(1f, 1f, 1f),
+
+                            noiseRotF:      new Vector3(1f, 1f, TwoThirds),
+                            noiseRotCfg:    1f,
+                            initAnimRot:    true,
+
+                            forbidFx:       Fx.Impact | Fx.Freeze
+                            ),
+
                         new(
-                            name:           ShldrL,
-                            allowedEffects: Effect.Pos,
-                            inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(1F, 1f, 1f),
-                            posAppNegative: new Vector3(1F, TwoThirds, TwoThirds),
-                            inheritPosF:    1F,
-                            isLeft: true,
+                            name:           ShldrL_J,
+                            allowedEffects: Effect.None,
+                            inheritEffects: Effect.Pos,
+
+                            posInhPositive: new Vector3(1f, 1f, 1f),
+                            posInhNegative: new Vector3(1f, TwoThirds, TwoThirds),
+
+                            isLeft: true
+                            ),
+
+                        new (
+                            name:           ShldrR_J,
+                            allowedEffects: Effect.None,
+                            inheritEffects: Effect.Pos,
+
+                            posInhPositive: new Vector3(1f, 1f, 1f),
+                            posInhNegative: new Vector3(1f, TwoThirds, TwoThirds),
+
                             velSpringScl: 1f,
                             velDampingScl: 1f
-                            
                             ),
-                        new (
-                            name:           ShldrR,
-                            allowedEffects: Effect.Pos,
-                            inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(1F, 1f, 1f),
-                            posAppNegative: new Vector3(1F, TwoThirds, TwoThirds),
-                            inheritPosF:    1F,
-                            velSpringScl: 1f,
-                            velDampingScl: 1f
-                            ),
-                        new (
-                            name:           Arm1L,
-                            allowedEffects: Effect.Pos,
-                            inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
-                            posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
-                            inheritPosF:    1F,
-                            velSpring:   1F,
-                            velSpringScl: 0.5f,
-                            velDampingScl: 1f,
-                            isLeft: true,
-                            overrideMasterIsParent: true
-                            ),
-                        new (
-                            name:           Arm1R,
-                            allowedEffects: Effect.Pos,
-                            inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
-                            posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
-                            inheritPosF:    1F,
-                            velSpring:   1F,
-                            velSpringScl: 0.5f,
-                            velDampingScl: 1f,
-                            overrideMasterIsParent: true
-                            ),
+
                         new (
                             // An extra layer of rotational lag/noise gives breast more chaotic, haphazard feel.
                             name:           Bust,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: Vector3.one,
-                            posAppNegative: new Vector3(1f, 1f, 0f),
-                            rotApplication: new Vector3(1f, 1f, 1f),
-                            noiseRotCfg: TwoThirds
+
+                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+
+                            posInhPositive: new Vector3(1f, 1f, 1f),
+                            posInhNegative: new Vector3(1f, 1f, OneThird),
+
+                            forbidFx:       Fx.Impact | Fx.Slow | Fx.Freeze | Fx.Bleed
                             ),
                     ]
             },
             {
                 new (
                     name:           Waist2,
-                    allowedEffects: Effect.Pos | Effect.Rot,
-                    posAppPositive: Vector3.one,
-                    posAppNegative: Vector3.one,
-                    velSpring:     1f,
-                    velSpringScl:  0.5f,
-                    velDamping:    1f,
-                    velDampingScl: 1f
+                    allowedEffects: Effect.Pos | Effect.Rot
                     ),
                     [
                         new (
                             // This is pretty much the iliac crest/spines, (+ obliques and abs from navel and down to the iliac crest)
                             // so it rotates in place only, as is's the lumbar vertebrae region and they don't really bend.
                             name:           Waist1,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: Vector3.one,
-                            posAppNegative: Vector3.one,
-                            velSpring:   TwoThirds,
-                            // Don't inherit positional change from master's rotation.
-                            overrideMasterIsParent: true
+
+                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+
+                            overrideMasterIsParent: true,
+
+                            forbidFx:       Fx.Impact | Fx.Freeze
                             ),
                         new (
                             name:           ButtL,
@@ -451,14 +491,16 @@ namespace AniMorph
                             inheritEffects: Effect.Pos | Effect.Rot,
                             posAppPositive: new Vector3(TwoThirds, 1, TwoThirds),
                             posAppNegative: new Vector3(1f, 1f, 1f),
-                            dotFlipSign:    true,
+
                             velSpring:      0.5f,
                             velSpringScl:   1f,
                             velDamping:     0.5f,
                             velDampingScl:  1f,
-                            rotSpringCfg:   1f + TwoThirds,
-                            rotDampingCfg:  TwoThirds,
-                            rotRateCfg:     3f
+
+                            rotSpringCfg:   1f,
+                            rotDampingCfg:  1f,
+                            rotRateCfg:     3f,
+                            dotFlipSign:    true
                             ),
                         new (
                             name:           ButtR,
@@ -500,11 +542,14 @@ namespace AniMorph
                             name:           Thigh1L,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos,
-                            posAppPositive: new Vector3(1f + OneThird, 1f, 1f + OneThird),
-                            posAppNegative: new Vector3(TwoThirds, 1f, 1f + OneThird),
+
+                            posAppPositive: new Vector3(0.5f, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(0.5f, OneThird, 1f),
+                            posInhPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                            posInhNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+
                             sclApplication: new Vector3(1f, 0f, 1f),
                             dotScl_pos: new(0f, 0f, 0.0825f),
-                            inheritPosF: TwoThirds,
                             overrideMasterIsParent: true,
                             isLeft: true,
                             rotApplication: new Vector3(0f, 1f, 0f)
@@ -513,11 +558,14 @@ namespace AniMorph
                             name:           Thigh2L,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos,
-                            posAppPositive: new Vector3(TwoThirds, 1f, TwoThirds),
-                            posAppNegative: new Vector3(TwoThirds, 1f, 1f),
+
+                            posAppPositive: new Vector3(0.4f, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(0.4f, OneThird, 1f),
+                            posInhPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posInhNegative: new Vector3(0.5f, 0.5f, 0.5f),
+
                             sclApplication: new Vector3(1f, 0f, 1f),
                             dotScl_pos: new(0f, 0f, 0.0375f),
-                            inheritPosF: TwoThirds,
                             overrideMasterIsParent: true,
                             isLeft: true,
                             rotApplication: new Vector3(0f, 1f, 0f)
@@ -525,11 +573,16 @@ namespace AniMorph
                         new (
                             name:           Thigh3L,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
-                            posAppPositive: new Vector3(1f, 1f, 1f),
-                            posAppNegative: new Vector3(1f, 1f, 1f),
+                            inheritEffects: Effect.Pos,
+
+                            posAppPositive: new Vector3(0.3f, OneThird, OneThird),
+                            posAppNegative: new Vector3(0.3f, OneThird, OneSixth),
+                            posInhPositive: new Vector3(OneThird, OneThird, OneThird),
+                            posInhNegative: new Vector3(OneThird, OneThird, OneThird),
+
                             sclApplication: new Vector3(OneThird, 0f, OneThird),
+
                             dotScl_pos: new(0f, 0f, 0.0125f), //0.0625f
-                            inheritPosF: OneThird,
                             overrideMasterIsParent: true,
                             isLeft: true,
                             rotApplication: new Vector3(0f, 1f, 0f)
@@ -538,58 +591,74 @@ namespace AniMorph
                             name:           Thigh1R,
                             allowedEffects: Effect.Pos | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos,
-                            posAppPositive: new Vector3(TwoThirds, 1f, 1f + OneThird),
-                            posAppNegative: new Vector3(1f + OneThird, 1f, 1f + OneThird),
+                            posAppPositive: new Vector3(TwoThirds, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(TwoThirds, OneThird, 1f),
                             sclApplication: new Vector3(1f, 0f, 1f),
+
+                            posInhPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                            posInhNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                            velSpringScl: 0.5f,
+
                             dotScl_pos: new Vector3(0f, 0f, 0.0825f),
-                            inheritPosF: TwoThirds,
                             overrideMasterIsParent: true
                             ),
                         new (
                             name:           Thigh2R,
                             allowedEffects: Effect.Pos | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos,
-                            posAppPositive: new Vector3(0.25f, TwoThirds, 1f),
-                            posAppNegative: new Vector3(0.25f, TwoThirds, 1f),
+                            posAppPositive: new Vector3(0.5f, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(0.5f, OneThird, 1f),
                             sclApplication: new Vector3(1f, 0f, 1f),
+
+                            posInhPositive: new Vector3(0.5f, 0.5f, 0.5f),
+                            posInhNegative: new Vector3(0.5f, 0.5f, 0.5f),
+                            velSpringScl: 0.5f,
+
                             dotScl_pos: new(0f, 0f, 0.0375f),
-                            inheritPosF: TwoThirds,
                             overrideMasterIsParent: true
                             ),
                         new (
                             name:           Thigh3R,
                             allowedEffects: Effect.Pos | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
-                            posAppPositive: new Vector3(0f, OneThird, OneThird),
-                            posAppNegative: new Vector3(0f, OneThird, OneThird),
+                            inheritEffects: Effect.Pos,
+                            posAppPositive: new Vector3(OneSixth, OneThird, OneThird),
+                            posAppNegative: new Vector3(OneSixth, OneThird, OneSixth),
                             sclApplication: new Vector3(OneThird, 0f, OneThird),
+
+                            posInhPositive: new Vector3(OneThird, OneThird, OneThird),
+                            posInhNegative: new Vector3(OneThird, OneThird, OneThird),
+                            velSpringScl: 0.5f,
+
+
+
                             dotScl_pos: new(0f, 0f, 0.0125f), //0.0625f
                             overrideMasterIsParent: true
                 ),
                     ]
             },
-            {
+            //{
 
-                new (
-                    name:           Neck_S,
-                    allowedEffects: Effect.Pos,
-                    posAppPositive: new Vector3(1f, TwoThirds, 1f),
-                    posAppNegative: new Vector3(1f, 1f, TwoThirds),
-                    rotApplication: Vector3.one,
-                    sclApplication: Vector3.one
-                    ),
-                    [
-                        new (
-                            name:           Head,
-                            allowedEffects: Effect.Rot,
-                            inheritEffects: Effect.Pos,
-                            posAppPositive: Vector3.one,
-                            posAppNegative: Vector3.one,
-                            rotApplication: Vector3.one,
-                            sclApplication: Vector3.one,
-                            noiseRotF: new Vector3(1f, 1f, TwoThirds)
-                            ),
-                    ]
-            },
+            //    new (
+            //        name:           Neck_S,
+            //        allowedEffects: Effect.Pos,
+            //        posAppPositive: new Vector3(OneThird, OneThird, OneThird),
+            //        posAppNegative: new Vector3(OneThird, OneSixth, OneThird),
+            //        rotApplication: Vector3.one,
+            //        sclApplication: Vector3.one
+            //        ),
+            //        [
+            //            new (
+            //                name:           Head,
+            //                allowedEffects: Effect.Rot,
+            //                inheritEffects: Effect.Pos,
+            //                posAppPositive: Vector3.one,
+            //                posAppNegative: Vector3.one,
+            //                rotApplication: Vector3.one,
+            //                sclApplication: Vector3.one,
+            //                noiseRotF: new Vector3(1f, 1f, TwoThirds)
+            //                ),
+            //        ]
+            //},
             //{
 
             //    new (
@@ -872,7 +941,13 @@ namespace AniMorph
                 _processHelper.OnAnimStateChange();
             }
 
+            // Profiler shows that LateUpdate() of IKBeforeProcess allocates heavily,
+            // in the decompiled version the only contender for it is the Transform.SetPositionAndRotation() which doesn't allocate,
+            // therefore most likely there is(are) r-tarded harmony patch(es) or a transpiler on top of it.
+            // Too lazy to care/investigate.
             _processHelper.OnLateUpdate();
+
+            // No allocations here, just a second IK pass which is extra 1-2k ticks.
             _ikSolver.Update();
         }
 
@@ -908,7 +983,10 @@ namespace AniMorph
 
             var animSpeed = animState.speedMultiplier;
 
-            var animSpeedInv = animSpeed < 1f ? 1f : 1f / animSpeed;
+            if (animSpeed == 0f) 
+                animSpeed = 1f;
+
+            var animSpeedInv = 1f / animSpeed;
             var animTime = animState.normalizedTime;
 
             var animTimeF = animTime - (int)animTime;
@@ -927,8 +1005,8 @@ namespace AniMorph
                 _animLoopFrameCount = 0;
             }
 
-            // Visual – https://www.desmos.com/calculator/hpmgq5ux8y
-            var animSpeedF = 2f - (2f / (1f + (animSpeed * animSpeed)));
+            // (1..3), visual – https://www.desmos.com/calculator/dhlfku6ga4
+            var animSpeedF = 3f - (3f / (0.5f + animSpeed));
 
             foreach (var effect in _effectsToUpdate)
                 effect.UpdateModifier(dt, dtInv, animSpeed, animSpeedInv, animSpeedF);
@@ -1022,12 +1100,13 @@ namespace AniMorph
         {
             //Cheeks => Body.Cheeks,
 
-            Neck_S or Head => Body.Head,
+            Neck_S or Neck_J or Head => Body.Head,
 
-            Bust or Spine1 or Spine2 or Spine3 or Neck_J => Body.Chest,
+            Bust or Spine1 or Spine2 or Spine3 => Body.Chest,
+            ShldrL_J or ShldrR_J => Body.Chest,
 
-            ShldrL or Arm1L or Arm2L or Arm3L or FArm1L or FArm2L => Body.Shoulders,
-            ShldrR or Arm1R or Arm2R or Arm3R or FArm1R or FArm2R => Body.Shoulders,
+            ShldrL_S or Arm1L or Arm2L or Arm3L or FArm1L or FArm2L => Body.Shoulders,
+            ShldrR_S or Arm1R or Arm2R or Arm3R or FArm1R or FArm2R => Body.Shoulders,
 
             Bust1L or Bust1R => Body.Breast,
 
@@ -1076,6 +1155,41 @@ namespace AniMorph
         // Very rare access, no point in struct.
         internal class BaseConfig
         {
+            /// <summary>
+            /// 
+            /// </summary>
+            /// <param name="name"></param>
+            /// <param name="allowedEffects"></param>
+            /// <param name="posAppPositive"></param>
+            /// <param name="posAppNegative"></param>
+            /// <param name="rotApplication"></param>
+            /// <param name="sclApplication"></param>
+            /// <param name="inheritEffects"></param>
+            /// <param name="posInhPositive"></param>
+            /// <param name="posInhNegative"></param>
+            /// <param name="forbidFx"></param>
+            /// <param name="velSpring"></param>
+            /// <param name="velSpringScl"></param>
+            /// <param name="velDamping"></param>
+            /// <param name="velDampingScl"></param>
+            /// <param name="rotSpringCfg"></param>
+            /// <param name="rotDampingCfg"></param>
+            /// <param name="rotRateCfg"></param>
+            /// <param name="sclSpringCfg"></param>
+            /// <param name="sclDampingCfg"></param>
+            /// <param name="sclRateCfg"></param>
+            /// <param name="dotFlipSign"></param>
+            /// <param name="dotScl_pos"></param>
+            /// <param name="isLeft"></param>
+            /// <param name="noisePosCfg"></param>
+            /// <param name="noiseRotCfg"></param>
+            /// <param name="noiseSclCfg"></param>
+            /// <param name="noisePosF"></param>
+            /// <param name="noiseRotF"></param>
+            /// <param name="noiseSclF"></param>
+            /// <param name="overrideMasterIsParent">Don't inherit positional change from master's rotation.</param>
+            /// <param name="initAnimRot"></param>
+            /// <param name="allowNoise"></param>
             internal BaseConfig(
                 string name,
                 Effect allowedEffects,
@@ -1085,16 +1199,21 @@ namespace AniMorph
                 Vector3 sclApplication = new(),
                 Effect inheritEffects = Effect.None,
 
+                Vector3 posInhPositive = new(),
+                Vector3 posInhNegative = new(),
+
+                Fx forbidFx = Fx.None,
+
                 float velSpring = 1f,
-                float velSpringScl = OneThird,
+                float velSpringScl = 0.5f,
                 float velDamping = 1f,
                 float velDampingScl = 1f,
-                float velRateCfg = 1f,
+                //float velRateCfg = 1f,
 
                 float rotSpringCfg = 1f,
                 float rotDampingCfg = 1f,
                 float rotRateCfg = 1f,
-                float rotAngleCfg = 1f,
+                //float rotAngleCfg = 1f,
 
                 float sclSpringCfg = 1f,
                 float sclDampingCfg = 1f,
@@ -1112,11 +1231,11 @@ namespace AniMorph
                 Vector3 noiseRotF = new(),
                 Vector3 noiseSclF = new(),
 
-                float inheritPosF = 1f,
-                
                 bool? overrideMasterIsParent = null,
 
-                bool initAnimRot = false
+                bool initAnimRot = false,
+
+                bool allowNoise = true
                 )
             {
                 this.name = name;
@@ -1127,18 +1246,24 @@ namespace AniMorph
                 this.posAppPositive = (posAppPositive == Vector3.zero) ? Vector3.one : posAppPositive; 
                 this.posAppNegative = (posAppNegative == Vector3.zero) ? Vector3.one : posAppNegative; 
                 this.rotApplication = (rotApplication == Vector3.zero) ? Vector3.one : rotApplication; 
-                this.sclApplication = (sclApplication == Vector3.zero) ? Vector3.one : sclApplication; 
+                this.sclApplication = (sclApplication == Vector3.zero) ? Vector3.one : sclApplication;
+
+
+                this.posInhPositive = (posInhPositive == Vector3.zero) ? Vector3.one : posInhPositive;
+                this.posInhNegative = (posInhNegative == Vector3.zero) ? Vector3.one : posInhNegative;
+
+                this.forbidFx = forbidFx;
 
                 this.velSpring      = velSpring;
                 this.velSpringScl   = velSpringScl;
                 this.velDamping     = velDamping;
                 this.velDampingScl  = velDampingScl;
-                this.velRate     = velRateCfg;
+                //this.velRate     = velRateCfg;
 
                 this.rotSpringCfg   = rotSpringCfg;
                 this.rotDampingCfg  = rotDampingCfg;
                 this.rotRateCfg     = rotRateCfg;
-                this.rotAngleCfg    = rotAngleCfg;
+                //this.rotAngleCfg    = rotAngleCfg;
 
                 this.sclSpringCfg   = sclSpringCfg;
                 this.sclDampingCfg  = sclDampingCfg;
@@ -1157,11 +1282,11 @@ namespace AniMorph
                 this.noiseRotF = (noiseRotF == Vector3.zero) ? Vector3.one : noiseRotF;
                 this.noiseSclF = (noiseSclF == Vector3.zero) ? Vector3.one : noiseSclF;
 
-                this.inheritPosF = inheritPosF;
-
                 this.overrideMasterIsParent = overrideMasterIsParent;
 
                 this.initAnimRot = initAnimRot;
+
+                this.allowNoise = allowNoise;
 
             }
 
@@ -1173,16 +1298,21 @@ namespace AniMorph
             internal  Vector3 rotApplication;
             internal  Vector3 sclApplication;
 
+            internal Vector3 posInhPositive;
+            internal Vector3 posInhNegative;
+
+            internal Fx forbidFx;
+
             internal float velSpring;
             internal float velSpringScl;
             internal float velDamping;
             internal float velDampingScl;
-            internal float velRate;
+            //internal float velRate;
 
             internal float rotSpringCfg;
             internal float rotDampingCfg;
             internal float rotRateCfg;
-            internal float rotAngleCfg;
+            //internal float rotAngleCfg;
 
             internal float sclSpringCfg;
             internal float sclDampingCfg;
@@ -1201,11 +1331,11 @@ namespace AniMorph
             internal  Vector3 noiseRotF;
             internal  Vector3 noiseSclF;
 
-            internal float inheritPosF;
-
             internal bool? overrideMasterIsParent;
 
             internal bool initAnimRot;
+
+            internal bool allowNoise;
 
         }
 

@@ -101,6 +101,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KKS.LBUtils", "src\KKS_AvgD
 EndProject
 Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Shared.lbMisc", "src\Shared_AvgDT\Shared.lbMisc.shproj", "{996CE1CE-371A-48F8-807F-4E9BA8A79DF2}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GlossyWhenPhysical", "GlossyWhenPhysical", "{85FBBAE6-6763-418B-AE14-517DA3807BEF}"
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "Shared_GlossyWhenPhysical", "src\Shared_GlossyWhenPhysical\Shared_GlossyWhenPhysical.shproj", "{A0654D01-5444-4327-9226-734685CD35A7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KK_GlossyWhenPhysical", "src\KK_GlossyWhenPhysical\KK_GlossyWhenPhysical.csproj", "{78BD3DCD-C134-43C7-A5CF-B1F586664232}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -211,6 +217,10 @@ Global
 		{F594B801-FD0B-4CF5-A7DA-5351347A7223}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F594B801-FD0B-4CF5-A7DA-5351347A7223}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F594B801-FD0B-4CF5-A7DA-5351347A7223}.Release|Any CPU.Build.0 = Release|Any CPU
+		{78BD3DCD-C134-43C7-A5CF-B1F586664232}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{78BD3DCD-C134-43C7-A5CF-B1F586664232}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{78BD3DCD-C134-43C7-A5CF-B1F586664232}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{78BD3DCD-C134-43C7-A5CF-B1F586664232}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -253,6 +263,8 @@ Global
 		{50A38299-11FB-4ACC-BFBC-4557AAEFA0E5} = {96ECD50D-A539-4D33-80AC-D0FEFAD7F246}
 		{F594B801-FD0B-4CF5-A7DA-5351347A7223} = {96ECD50D-A539-4D33-80AC-D0FEFAD7F246}
 		{996CE1CE-371A-48F8-807F-4E9BA8A79DF2} = {96ECD50D-A539-4D33-80AC-D0FEFAD7F246}
+		{A0654D01-5444-4327-9226-734685CD35A7} = {85FBBAE6-6763-418B-AE14-517DA3807BEF}
+		{78BD3DCD-C134-43C7-A5CF-B1F586664232} = {85FBBAE6-6763-418B-AE14-517DA3807BEF}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F0CE8428-C023-43B1-9D5B-4B49E396736A}
@@ -272,6 +284,7 @@ Global
 		src\Shared_Blink\Shared_Blink.projitems*{7514a7bb-f7e8-4fe2-a4a5-2a1404449901}*SharedItemsImports = 13
 		src\Shared_AnimFilter\Shared_AnimFilter.projitems*{75585f98-75a2-4f09-948c-9b552ee5fbf9}*SharedItemsImports = 13
 		src\Shared_Kokyu\Shared_Kokyu.projitems*{779a2a16-025d-4c2c-8135-46298fbb9933}*SharedItemsImports = 4
+		src\Shared_GlossyWhenPhysical\Shared_GlossyWhenPhysical.projitems*{78bd3dcd-c134-43c7-a5cf-b1f586664232}*SharedItemsImports = 4
 		src\Shared_IKNoise\Shared_IKNoise.projitems*{7afe562c-0eb7-4dd8-b6b4-20e3b1f71b5c}*SharedItemsImports = 4
 		src\Shared_SpeakSoftly\Shared_SpeakSoftly.projitems*{85350087-670a-46dd-bb50-a85a11d9f48b}*SharedItemsImports = 4
 		src\Shared_IKNoise\Shared_IKNoise.projitems*{86374143-d83f-4a7c-b23b-07512c8972fc}*SharedItemsImports = 4
@@ -280,6 +293,7 @@ Global
 		src\Shared_IKAmplifier\Shared_IKAmplifier.projitems*{97b8de54-feae-4f8b-aaf5-b592e1aacae1}*SharedItemsImports = 13
 		src\Shared_Kokyu\Shared_Kokyu.projitems*{989f659d-bdee-4091-9c13-8f6b2afb50a8}*SharedItemsImports = 13
 		src\Shared_AvgDT\Shared_AvgDT.projitems*{996ce1ce-371a-48f8-807f-4e9ba8a79df2}*SharedItemsImports = 13
+		src\Shared_GlossyWhenPhysical\Shared_GlossyWhenPhysical.projitems*{a0654d01-5444-4327-9226-734685cd35a7}*SharedItemsImports = 13
 		src\Shared_Blink\Shared_Blink.projitems*{a1f8f678-11aa-4192-87f2-112646c00590}*SharedItemsImports = 4
 		src\Shared_BirbExGauge\Shared_BirbExGauge.projitems*{aecdc6f7-66ec-4cab-b0bc-4e6408b7b007}*SharedItemsImports = 4
 		src\Shared_AniMorph\Shared_AniMorph.projitems*{c2b17a95-bf32-46e4-9e20-6921f10b09c3}*SharedItemsImports = 4

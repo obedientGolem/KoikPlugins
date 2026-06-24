@@ -37,7 +37,7 @@ namespace AniMorph
         internal void OnLateUpdate()
         {
             foreach (var dlg in _processDict.Values)
-                dlg();
+                dlg.Invoke();
         }
 
         internal void OnAnimStateChange()

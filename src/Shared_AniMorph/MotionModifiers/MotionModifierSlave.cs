@@ -42,14 +42,13 @@ namespace AniMorph
                 _masterIsParent = (bool)baseCfg.overrideMasterIsParent;
         }
 
-        internal virtual void UpdateSlave(
-            Effect masterEffects, 
+        internal virtual void UpdateSlave(Effect masterEffects, 
 
             float dotUp, float dotR, float dotFwd, 
 
             float dt, float dtInv, float animSpeed, float animSpeedInv, float animSpeedF,
 
-            Vector3 posOffset, Vector3 posOffsetRot, Vector3 rotOffset, Vector3 sclOffset
+            Vector3 parentPosOffset, Vector3 parentPosOffsetRot, Vector3 rotOffset, Vector3 sclOffset
             )
         {
             if (!active) return;
@@ -61,6 +60,8 @@ namespace AniMorph
 
             var effects = cfg.effects;
 
+            var posOffset = vecZero;
+
 
             // --- Inherit offsets ---
 
@@ -68,21 +69,24 @@ namespace AniMorph
 
             if ((inheritEffects & Effect.Pos) != 0)
             {
-                posOffset *= cfg.inheritPosF;
+                //parentPosOffset *= cfg.inheritPosF;
 
                 if (devRotatedPosOffset)
-                    posOffset = transform.rotation * posOffsetRot;
+                    parentPosOffset = transform.rotation * parentPosOffsetRot;
                 else
-                    posOffset = transform.InverseTransformDirection(posOffset);
+                    parentPosOffset = transform.InverseTransformDirection(parentPosOffset);
 
                 // A simple trick, works only with bones that constitute one skeletal mass, 
                 // e.g. between the bones of ribcage.
                 if ((masterEffects & Effect.Rot) != 0 && !_masterIsParent)
-                    posOffset += _localVecToMaster - (Quaternion.Euler(rotOffset) * _localVecToMaster);
+                {
+                    parentPosOffset += cfg.inheritPosF2 * (_localVecToMaster - (Quaternion.Euler(rotOffset) * _localVecToMaster));
+                }
 
+                parentPosOffset = ApplyVecSignScale(parentPosOffset, cfg.posInheritPositive, cfg.posInheritNegative);
             }
             else
-                posOffset = Vector3.zero;
+                parentPosOffset = vecZero;
 
             if ((inheritEffects & Effect.Rot) == 0)
                 rotOffset = Vector3.zero;
@@ -93,8 +97,8 @@ namespace AniMorph
 
             // --- Update Noise Params ---
 
-            curr.noiseAmplFactor = animSpeed * Mathf.Min(1f, curr.posAvgLen * (1f + TwoThirds));
-            curr.noiseFreqStep = cfg.noiseFreq * animSpeed * dt;
+            var amplFactor = animSpeed * Mathf.Min(1f, curr.posAvgLen * (1f + TwoThirds));
+            var freqStep = cfg.noiseFreq * animSpeed * dt;
 
 
             // --- Update Offsets ---
@@ -103,16 +107,16 @@ namespace AniMorph
             //UpdateVelocityShock(ref cfg, ref curr, ref prev, dt, dtInv);
 
             if ((effects & Effect.Pos) != 0)
-                posOffset += GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv);
+                posOffset += GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
 
             if ((effects & Effect.Rot) != 0)
-                rotOffset += GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv);
+                rotOffset += GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
             else
                 // Required for correct application of local position.
                 curr.rotCleanLocal = GetCleanLocalRot(ref prev);
 
             if ((effects & Effect.Scl) != 0)
-                sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv);
+                sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv, amplFactor, freqStep);
 
             if ((effects & Effect.Tether) != 0)
                 rotOffset += tether.GetTetheringOffset(prev.vel, dt);
@@ -132,18 +136,7 @@ namespace AniMorph
 
             // --- Prepare Application --- 
 
-
-            var posPositive = cfg.posAppPositive;
-            var posNegative = cfg.posAppNegative;
-
-            var posSignScale = new Vector3(
-                posOffset.x > 0f ? posPositive.x : posNegative.x,
-                posOffset.y > 0f ? posPositive.y : posNegative.y,
-                posOffset.z > 0f ? posPositive.z : posNegative.z
-                );
-
-            posOffset = Vector3.Scale(posOffset, posSignScale);
-
+            posOffset = ApplyVecSignScale(posOffset, cfg.posAppPositive, cfg.posAppNegative) + parentPosOffset;
 
             var sclApp = cfg.sclApplication;
             sclOffset = new Vector3(
@@ -174,6 +167,7 @@ namespace AniMorph
                     $"");
 
             OnPostUpdateModifier(ref prev, ref curr, dt);
+
         }
 
 

@@ -29,6 +29,7 @@ namespace AniMorph
 #if DEBUG
         private Vector3 _devRotEuler = new Vector3(0f, 180f, 0f);
         private Vector3 _devRotOnceEuler = new Vector3(0f, 360f, 0f);
+        private Vector3 _devRotBackForthEuler = new Vector3(0f, 60f, 0f);
         private float _devRotOnceRate = 0.5f;
 
 
@@ -52,12 +53,32 @@ namespace AniMorph
                 if (value)
                 {
                     //DevRotate = false;
-                    _verbotenRotateOnceAmount = 0f;
-                    _verbotenRotateOnceStartRot = ChaControl.transform.rotation;
+                    _verbotenRotateAmount = 0f;
+                    _verbotenStartRot = ChaControl.transform.rotation;
                 }
                 _verbotenRotateOnce = value;
             }
         }
+
+        public bool DevRotateBackForth
+        {
+            get => _verbotenRotBackForth;
+            set
+            {
+                if (value)
+                {
+                    _verbotenRotateAmount = 0f;
+                    _verbotenStartRot = ChaControl.transform.rotation;
+                }
+                else
+                {
+
+                    ChaControl.transform.rotation = _verbotenStartRot;
+                }
+                _verbotenRotBackForth = value;
+            }
+        }
+
         private bool _follow;
         private bool Follow
         {
@@ -77,14 +98,15 @@ namespace AniMorph
 
         //private bool _verbotenRotate;
         private bool _verbotenRotateOnce;
-        private float _verbotenRotateOnceAmount;
-        private Quaternion _verbotenRotateOnceStartRot;
+        private bool _verbotenRotBackForth;
+        private float _verbotenRotateAmount;
+        private Quaternion _verbotenStartRot = Quaternion.identity;
 
         private Smoothing DevSmoothing {  get; set; }
         private enum Smoothing
         {
             Linear,
-            Power,
+            Sq,
             Smooth,
             Smoother,
             Sine
@@ -281,28 +303,70 @@ namespace AniMorph
 
             if (DevRotateOnce)
             {
-                _verbotenRotateOnceAmount += Time.deltaTime * _devRotOnceRate;
+                _verbotenRotateAmount += Time.deltaTime * _devRotOnceRate;
 
-                if (_verbotenRotateOnceAmount >= 1f)
+                if (_verbotenRotateAmount >= 1f)
                 {
-                    ChaControl.transform.rotation = _verbotenRotateOnceStartRot;
+                    ChaControl.transform.rotation = _verbotenStartRot;
                     DevRotateOnce = false;
                 }
                 else
                 {
-                    var t = _verbotenRotateOnceAmount;
+                    var t = _verbotenRotateAmount;
                     var amount = DevSmoothing switch
                     {
                         Smoothing.Linear => t,
-                        Smoothing.Power => t * t,
+                        Smoothing.Sq => t * t,
                         Smoothing.Smooth => t * t * (3f - 2f * t),
                         Smoothing.Smoother => t * t * t * (10f - 15f * t + 6f * t * t),
                         Smoothing.Sine => Mathf.Sin(t * (Mathf.PI * 0.5f)),
                         _ => t
                     };
-                    ChaControl.transform.rotation = _verbotenRotateOnceStartRot * Quaternion.Euler(_devRotOnceEuler * amount);
+                    ChaControl.transform.rotation = _verbotenStartRot * Quaternion.Euler(_devRotOnceEuler * amount);
                 }
             }
+            else if (DevRotateBackForth)
+            {
+                _verbotenRotateAmount += Time.deltaTime * _devRotOnceRate;
+
+                if (_verbotenRotateAmount > 1f)
+                {
+                    _verbotenRotateAmount -= 1f;
+                }
+                var t = _verbotenRotateAmount;
+
+
+                if (t < 0.25f)
+                {
+                    t *= 4f;
+                }
+                else if (t < 0.75f)
+                {
+                    t = (0.5f - t) * 4f;
+                }
+                else
+                {
+                    t = (-1f + t) * 4f;
+                }
+
+                var absT = Mathf.Abs(t);
+
+                absT = DevSmoothing switch
+                {
+                    Smoothing.Linear => absT,
+                    Smoothing.Sq => absT * absT,
+                    Smoothing.Smooth => absT * absT * (3f - 2f * absT),
+                    Smoothing.Smoother => absT * absT * absT * (10f - 15f * absT + 6f * absT * absT),
+                    Smoothing.Sine => Mathf.Sin(absT * (Mathf.PI * 0.5f)),
+                    _ => absT
+                };
+
+                if (t < 0f)
+                    absT = -absT;
+
+                ChaControl.transform.rotation = _verbotenStartRot * Quaternion.Euler(_devRotBackForthEuler * absT);
+            }
+
             if (_follow)
             {
                 //_camera.rotation *= Quaternion.Inverse(_prevRotation) * _bust.rotation;
