@@ -174,24 +174,30 @@ namespace AniMorph
                     body: Body.Head,
                     config: Config,
                     order: 10000,
-                    effect: Effect.Pos | Effect.Rot,
+                    effect: Effect.Pos,
 
                     noiseTypePos: NoiseType.None,
                     noiseTypeRot: NoiseType.None,
 
-                    noiseAmplitudePos: 0.33f,
-                    noiseAmplitudeRot: 0.33f,
+                    noiseAmplPos: 0.33f,
+                    noiseAmplRot: 0.33f,
 
-                    posSpring: 1f,
-                    posDamping: 1f,
+                    posSpring: 0.67f,
+                    posDamping: 0.67f,
 
-                    posSubFx: Fx.None,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.33f,
+                    posFx: Fx.Slow | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.33f,
 
                     rotSpring: 1f,
-                    rotDamping: 0.67f,
-                    rotRate: 0.33f
+                    rotDamping: 10f,
+                    rotRate: 3f,
+
+                    rotFx: Fx.None,
+                    rotFxStr: 30f,
+                    rotFxLen: 0.22f
+
+
                     )
                 );
 
@@ -208,16 +214,16 @@ namespace AniMorph
                     effect: Effect.Pos,
                     disableWhenClothes: ClothesKind.None,
 
-                    noiseAmplitudePos: 0.5f,
-                    noiseAmplitudeRot: null,
-                    noiseAmplitudeScl: 0.15f,
+                    noiseAmplPos: 0.5f,
+                    noiseAmplRot: null,
+                    noiseAmplScl: 0.15f,
 
-                    posSpring: 1,
-                    posDamping: 20,
+                    posSpring: 0.75f,
+                    posDamping: 0.75f,
 
-                    posSubFx: Fx.None,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.22f,
+                    posFx: Fx.Slow | Fx.Freeze | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.22f,
 
                     rotSpring: null,
                     rotDamping: null,
@@ -260,27 +266,27 @@ namespace AniMorph
                     body: Body.Chest,
                     config: Config,
                     order: 8000,
-                    effect: Effect.Pos | Effect.Rot | Effect.Scl,
+                    effect: Effect.Pos | Effect.Rot,
                     disableWhenClothes: ClothesKind.None,
 
-                    noiseTypePos: NoiseType.None,
-                    noiseTypeRot: NoiseType.None,
+                    noiseTypePos: NoiseType.Flat | NoiseType.Damping,
+                    noiseTypeRot: NoiseType.Flat | NoiseType.Delta,
                     noiseTypeScl: NoiseType.None,
 
-                    noiseAmplitudePos: 0.33f,
-                    noiseAmplitudeRot: 0.33f,
-                    noiseAmplitudeScl: 0.15f,
+                    noiseAmplPos: 0.25f,
+                    noiseAmplRot: 0.025f,
+                    noiseAmplScl: 0.15f,
 
                     posSpring: 1f,
                     posDamping: 0.75f,
 
-                    posSubFx: Fx.None,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.22f,
+                    posFx: Fx.Slow | Fx.Freeze | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.22f,
 
-                    rotSpring: 0.67f,
+                    rotSpring: 0.6f,
                     rotDamping: 10f,
-                    rotRate: 2f,
+                    rotRate: 3.33f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -320,24 +326,23 @@ namespace AniMorph
                     effect: Effect.Pos | Effect.Rot | Effect.Tether | Effect.Scl | Effect.PosOffset | Effect.RotOffset | Effect.SclOffset,
                     disableWhenClothes: ClothesKind.Top | ClothesKind.Bra,
 
-                    noiseTypePos: NoiseType.None,
-                    noiseTypeRot: NoiseType.None,
+                    noiseTypePos: NoiseType.Flat | NoiseType.Damping,
+                    noiseTypeRot: NoiseType.Flat | NoiseType.Delta,
                     noiseTypeScl: NoiseType.None,
 
-                    noiseAmplitudePos: 0.33f,
-                    noiseAmplitudeRot: 0.33f,
-                    noiseAmplitudeScl: 0.15f,
+                    noiseAmplPos: 0.1f,
+                    noiseAmplRot: 0.05f,
+                    noiseAmplScl: 0.15f,
 
-                    posSpring: 0.67f, // 67
-                    posDamping: 0.67f, // 6.7
+                    posSpring: 0.67f,
+                    posDamping: 1f, 
+                    posFx: Fx.Impact | Fx.Freeze | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.22f,
 
-                    posSubFx: Fx.None,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.22f,
-
-                    rotSpring: 1f,
-                    rotDamping: 0.33f,
-                    rotRate: 1f,
+                    rotSpring: 0.5f,
+                    rotDamping: 7f,
+                    rotRate: 3f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -433,24 +438,23 @@ namespace AniMorph
                     effect: Effect.Pos | Effect.Rot | Effect.Scl,
                     disableWhenClothes: ClothesKind.Panty,
 
-                    noiseTypePos: NoiseType.None,
-                    noiseTypeRot: NoiseType.None,
+                    noiseTypePos: NoiseType.Flat | NoiseType.Damping,
+                    noiseTypeRot: NoiseType.Flat | NoiseType.Delta,
                     noiseTypeScl: NoiseType.None,
 
-                    noiseAmplitudePos: 0.33f,
-                    noiseAmplitudeRot: 0.33f,
-                    noiseAmplitudeScl: 0.15f,
+                    noiseAmplPos: 0.1f,
+                    noiseAmplRot: 0.1f,
+                    noiseAmplScl: 0.15f,
 
                     posSpring: 0.67f,
                     posDamping: 0.67f,
+                    posFx: Fx.Impact | Fx.Slow | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.22f,
 
-                    posSubFx: Fx.None,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.22f,
-
-                    rotSpring: 0.67f,
+                    rotSpring: 0.3f,
                     rotDamping: 10f,
-                    rotRate: 2f,
+                    rotRate: 3f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -484,20 +488,19 @@ namespace AniMorph
                     effect: Effect.Pos,
                     disableWhenClothes: ClothesKind.None,
 
-                    noiseTypePos: NoiseType.None,
+                    noiseTypePos: NoiseType.Damping,
                     noiseTypeRot: NoiseType.None,
                     noiseTypeScl: NoiseType.None,
 
-                    noiseAmplitudePos: 0.125f,
-                    noiseAmplitudeRot: 0.125f,
-                    noiseAmplitudeScl: 0f,
+                    noiseAmplPos: 0.33f,
+                    noiseAmplRot: 0.125f,
+                    noiseAmplScl: 0f,
 
                     posSpring: 0.67f,
                     posDamping: 1f,
-
-                    posSubFx: Fx.Slow | Fx.Bleed,
-                    posSubFxStr: 30f,
-                    posSubFxLen: 0.33f,
+                    posFx: Fx.Slow | Fx.Bleed,
+                    posFxStr: 30f,
+                    posFxLen: 0.33f,
 
                     rotSpring: 1f,
                     rotDamping: 10f,
@@ -664,6 +667,7 @@ namespace AniMorph
             Impact   = 1 << 0,
             Slow     = 1 << 1,
             Freeze   = 1 << 2,
+            // TODO. Integrate for automatic usage after dev.
             Bleed    = 1 << 3,
             //// TODO. Remove dev option.
             //Cooldown = 1 << 4,
@@ -703,23 +707,27 @@ namespace AniMorph
                 float posSpring,
                 float posDamping,
 
-                Fx posSubFx,
-                float posSubFxStr,
-                float posSubFxLen,
+                Fx posFx,
+                float posFxStr,
+                float posFxLen,
 
                 NoiseType? noiseTypePos = null,
                 NoiseType? noiseTypeRot = null,
                 NoiseType? noiseTypeScl = null,
 
-                float? noiseAmplitudePos = null,
-                float? noiseAmplitudeRot = null,
-                float? noiseAmplitudeScl = null,
+                float? noiseAmplPos = null,
+                float? noiseAmplRot = null,
+                float? noiseAmplScl = null,
 
                 ClothesKind? disableWhenClothes = null,
 
                 float? rotSpring = null,
                 float? rotDamping = null,
                 float? rotRate = null,
+
+                Fx? rotFx = null,
+                float? rotFxStr = null,
+                float? rotFxLen = null,
 
                 float? sclSpring = null,
                 float? sclDamping = null,
@@ -775,53 +783,46 @@ namespace AniMorph
                 //    new ConfigDescription("Adjust effects for the breast size\nUpdates after the scene change", null, new ConfigurationManagerAttributes { Order = order - 6 }));
 
 
-                var isRotation = rotSpring != null && rotDamping != null && rotRate != null; 
+                var isRot = rotSpring != null && rotDamping != null && rotRate != null && rotFx != null && rotFxStr != null && rotFxLen != null; 
                 var isScl = sclSpring != null && sclDamping != null && sclDistortion != null && sclRate != null && sclPreserveVolume != null;
                 var isTether = tetherMultiplier != null && tetherFrequency != null && tetherDamping != null && tetherMaxDeg != null;
                 var isPosOffset = posOffsetPitchFaceDown != null && posOffsetPitchUpsideDown != null && posOffsetRoll != null;
                 var isRotOffset = rotOffsetRollDeg != null && rotOffsetRollFaceUpFactor != null;
                 var isSclOffset = sclOffsetFaceUp != null && sclOffsetFaceUpPerpAxesFactor != null && sclOffsetFaceDown != null && sclOffsetFaceDownPerpAxesFactor != null;
 
-                if (noiseTypePos != null)
+                if (noiseTypePos != null && noiseAmplPos != null)
                 {
                     NoiseTypePos = config.Bind(name, "Noise Type Pos", (NoiseType)noiseTypePos,
                         new ConfigDescription("", null,
                         new ConfigurationManagerAttributes { Order = order - 7, ShowRangeAsPercent = false }));
 
-                    if (noiseAmplitudePos != null)
-                    {
-                        NoiseAmplitudePos = config.Bind(name, "Noise Amplitude Pos", (float)noiseAmplitudePos,
-                            new ConfigDescription("", new AcceptableValueRange<float>(0f, 2f),
-                            new ConfigurationManagerAttributes { Order = order - 10, ShowRangeAsPercent = false }));
-                    }
+                    NoiseAmplitudePos = config.Bind(name, "Noise Amplitude Pos", (float)noiseAmplPos,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, 2f),
+                        new ConfigurationManagerAttributes { Order = order - 10, ShowRangeAsPercent = false }));
+                    
                 }
 
-                if (noiseTypeRot != null)
+                if (noiseTypeRot != null && noiseAmplRot != null)
                 {
                     NoiseTypeRot = config.Bind(name, "Noise Type Rot", (NoiseType)noiseTypeRot,
                         new ConfigDescription("", null,
                         new ConfigurationManagerAttributes { Order = order - 8, ShowRangeAsPercent = false }));
 
-                    if (noiseAmplitudeRot != null)
-                    {
-                        NoiseAmplitudeRot = config.Bind(name, "Noise Amplitude Rot", (float)noiseAmplitudeRot,
-                            new ConfigDescription("", new AcceptableValueRange<float>(0f, _ceil),
-                            new ConfigurationManagerAttributes { Order = order - 11, ShowRangeAsPercent = false }));
-                    }
+                    NoiseAmplitudeRot = config.Bind(name, "Noise Amplitude Rot", (float)noiseAmplRot,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, _ceil),
+                        new ConfigurationManagerAttributes { Order = order - 11, ShowRangeAsPercent = false }));
+
                 }
 
-                if (noiseTypeScl != null)
+                if (noiseTypeScl != null && noiseAmplScl != null)
                 {
                     NoiseTypeScl = config.Bind(name, "Noise Type Rot", (NoiseType)noiseTypeScl,
                         new ConfigDescription("", null,
                         new ConfigurationManagerAttributes { Order = order - 9, ShowRangeAsPercent = false }));
 
-                    if (noiseAmplitudeScl != null)
-                    {
-                        NoiseAmplitudeScl = config.Bind(name, "Noise Amplitude Rot", (float)noiseAmplitudeScl,
-                            new ConfigDescription("", new AcceptableValueRange<float>(0f, _ceil),
-                            new ConfigurationManagerAttributes { Order = order - 12, ShowRangeAsPercent = false }));
-                    }
+                    NoiseAmplitudeScl = config.Bind(name, "Noise Amplitude Rot", (float)noiseAmplScl,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, _ceil),
+                        new ConfigurationManagerAttributes { Order = order - 12, ShowRangeAsPercent = false }));
                 }
 
 
@@ -846,20 +847,20 @@ namespace AniMorph
                     new ConfigDescription("0 – hard jelly\n1 – soft jelly", 
                     null, new ConfigurationManagerAttributes { Order = order - 20, ShowRangeAsPercent = false }));
 
-                PosSubFx = config.Bind(name, "PosSubFx", posSubFx,
+                PosSubFx = config.Bind(name, "PosFx", posFx,
                     new ConfigDescription("Work best in pairs, Impulse wants Bleed to look good.", null,
                     new ConfigurationManagerAttributes { Order = order - 21 }));
 
-                PosSubFxStr = config.Bind(name, "PosSubFxStr", posSubFxStr,
+                PosSubFxStr = config.Bind(name, "PosFxStr", posFxStr,
                     new ConfigDescription("", 
                     null, new ConfigurationManagerAttributes { Order = order - 22 }));
 
 
-                PosSubFxLen = config.Bind(name, "PosSubFxLen", posSubFxLen,
+                PosSubFxLen = config.Bind(name, "PosFxLen", posFxLen,
                     new ConfigDescription("", new AcceptableValueRange<float>(0f, 100f), 
                     new ConfigurationManagerAttributes { Order = order - 23, ShowRangeAsPercent = false }));
 
-                if (isRotation)
+                if (isRot)
                 {
                     RotSpring = config.Bind(name, "Rotation Spring", (float)rotSpring,
                         new ConfigDescription(
@@ -875,6 +876,17 @@ namespace AniMorph
                         new ConfigDescription("The rate of change of the rotational lag, measured in degrees per second.", // Probably
                         null/*new AcceptableValueRange<float>(0.1f, 10f)*/, new ConfigurationManagerAttributes { Order = order - 50, ShowRangeAsPercent = false }));
 
+                    RotSubFx = config.Bind(name, "RotFx", (Fx)rotFx,
+                        new ConfigDescription("Work best in pairs, Impulse wants Bleed to look good.", null,
+                        new ConfigurationManagerAttributes { Order = order - 21 }));
+
+                    RotSubFxStr = config.Bind(name, "RotFxStr", (float)rotFxStr,
+                        new ConfigDescription("",
+                        null, new ConfigurationManagerAttributes { Order = order - 22 }));
+
+                    RotSubFxLen = config.Bind(name, "RotFxLen", (float)rotFxLen,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, 100f),
+                        new ConfigurationManagerAttributes { Order = order - 23, ShowRangeAsPercent = false }));
                 }
 
 
@@ -970,7 +982,7 @@ namespace AniMorph
 
                 allowedEffects |= Effect.Pos;
 
-                if (isRotation) allowedEffects |= Effect.Rot;
+                if (isRot) allowedEffects |= Effect.Rot;
                 if (isScl) allowedEffects |= Effect.Scl;
                 if (isTether) allowedEffects |= Effect.Tether;
                 if (isPosOffset) allowedEffects |= Effect.PosOffset;
@@ -1007,6 +1019,11 @@ namespace AniMorph
             public ConfigEntry<float> RotSpring;
             public ConfigEntry<float> RotDamping;
             public ConfigEntry<float> RotRate;
+
+            public ConfigEntry<Fx> RotSubFx;
+            public ConfigEntry<float> RotSubFxStr;
+            public ConfigEntry<float> RotSubFxLen;
+
 
 
             public ConfigEntry<float> SclSpring;

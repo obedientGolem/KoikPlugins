@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Policy;
 using UnityEngine;
-using static ADV.Info;
 using static AniMorph.AniMorphEffector;
 using static AniMorph.AniMorphPlugin;
 using Axis = AniMorph.AniMorphPlugin.Axis;
@@ -387,8 +386,7 @@ namespace AniMorph
                 else
                     curr.rotFxTimeImpact -= dt;
             }
-
-            if ((rotFx & Fx.Bleed) != 0)
+            else if ((rotFx & Fx.Bleed) != 0)
             {
                 if (curr.rotFxTimeBleed < dt)
                     curr.rotFx &= ~Fx.Bleed;
@@ -1061,20 +1059,17 @@ namespace AniMorph
                             var isBleed = (cfgFx & Fx.Bleed) != 0;
 
                             var len = cfg.rotFxLen * angleFactor * animSpeedInv;
-                            var bleedLen = 0f;
 
                             if (isFreeze)
                             {
                                 curr.rotFx |= Fx.Freeze;
                                 curr.rotFxTimeFreeze = len;
-                                bleedLen += len;
                             }
 
                             if (isImpact)
                             {
                                 curr.rotFx |= Fx.Impact;
                                 curr.rotFxTimeImpact = len;
-                                bleedLen += len;
 
                                 var div = (1f + curr.rotFxTimeImpact * cfg.rotFxStr);
                                 var factor = 1f / (div * div);
@@ -1090,7 +1085,7 @@ namespace AniMorph
                             if (isBleed)
                             {
                                 curr.rotFx |= Fx.Bleed;
-                                curr.rotFxTimeBleed = bleedLen + (len * TwoThirds);
+                                curr.rotFxTimeBleed = len * TwoThirds;
                             }
 
                             //if (cfgFx != 0)
@@ -1171,7 +1166,8 @@ namespace AniMorph
 
                 // --- Bleed Torque ---
 
-                if ((currFx & Fx.Bleed) != 0)
+                //if ((currFx & Fx.Bleed) != 0)
+                if (currFx == Fx.Bleed)
                     torque *= 1f / (1f + (curr.rotFxTimeBleed * cfg.rotFxStr));
 
 

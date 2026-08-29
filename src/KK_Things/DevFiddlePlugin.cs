@@ -1,6 +1,7 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using KK_Plugins.MaterialEditor;
 using KKAPI;
 using KKAPI.Chara;
 using KKAPI.Utilities;
@@ -16,6 +17,7 @@ using UnityEngine.SceneManagement;
 namespace KK_Things
 {
     [BepInPlugin(GUID, Name, Version)]
+    [BepInDependency(MaterialEditorPlugin.PluginGUID)]
     public class DevFiddlePlugin : BaseUnityPlugin
     {
         public const string GUID = "koik.dev.fiddle";
@@ -36,6 +38,8 @@ namespace KK_Things
 
         private ConfigEntry<Color> DirLightColor;
         private ConfigEntry<Color> ReverseDirLightColor;
+
+
 
         private void Awake()
         {

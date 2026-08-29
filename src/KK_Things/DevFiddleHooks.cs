@@ -33,5 +33,19 @@ namespace KK_Things
 #endif
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HSceneProc), nameof(HSceneProc.ChangeAnimator))]
+        public static void HsceneProc_ChangeAnimatorPostfix(HSceneProc __instance)
+        {
+            DevFiddleHSceneShaderHelper.OnChangeAnimator(__instance);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HandCtrl), nameof(HandCtrl.SetItem))]
+        public static void HandCtrl_SetItemPostfix(int _arrayArea, HandCtrl __instance)
+        {
+            DevFiddleHSceneShaderHelper.OnSetItem(__instance, _arrayArea);
+        }
+
     }
 }

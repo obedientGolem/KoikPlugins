@@ -182,15 +182,13 @@ namespace KK_GlossyWhenPhysical
                 {
                     enableFace = true;
 
-                    this.faceStart = this.faceCurr = faceStart;
-                    faceRange = ceil - faceStart;
+                    this.faceStart = faceStart;
                 }
                 if (bodyStart < ceil)
                 {
                     enableBody = true;
 
-                    this.bodyStart = this.bodyCurr = bodyStart;
-                    bodyRange = ceil - faceStart;
+                    this.bodyStart = bodyStart;
                 }
                 ceiling = ceil;
                 enable = enableFace || enableBody;
@@ -204,6 +202,7 @@ namespace KK_GlossyWhenPhysical
                 // (0..0.5)
                 var speed = (state.speedMultiplier - 1f) * (0.5f * 0.5f);
                 var target = SmoothStepN(excitement + speed);
+                var ceil = ceiling;
 
                 if (enableFace)
                 {
@@ -213,7 +212,9 @@ namespace KK_GlossyWhenPhysical
                     var stepF = 1f - (target * (curr < target ? TwoThirds : OneThird));
                     var valueN = Mathf.MoveTowards(curr, target, step * stepF);
 
-                    chara.customMatFace.SetFloat("_Glossiness", faceStart + valueN * faceRange);
+                    var faceStart = this.faceStart;
+
+                    chara.customMatFace.SetFloat("_Glossiness", faceStart + (valueN * (ceil - faceStart)));
 
                     faceCurr = valueN;
                 }
@@ -225,11 +226,9 @@ namespace KK_GlossyWhenPhysical
                     var stepF = 1f - (target * (curr < target ? TwoThirds : OneThird));
                     var valueN = Mathf.MoveTowards(curr, target, step * stepF);
 
-                    //var bodyTarget = Mathf.SmoothStep(bodyStart, ceiling, excitement + speed);
+                    var bodyStart = this.bodyStart;
 
-                    //var bodyNew = Mathf.MoveTowards(bodyCurr, bodyTarget, step * faceRange);
-
-                    chara.customMatBody.SetFloat("_Glossiness", bodyStart + valueN * bodyRange);
+                    chara.customMatBody.SetFloat("_Glossiness", bodyStart + (valueN * (ceil - bodyStart)));
 
                     bodyCurr = valueN;
                 }
@@ -255,8 +254,6 @@ namespace KK_GlossyWhenPhysical
             private readonly float bodyStart;
             private readonly float faceStart;
             private readonly float ceiling;
-            private readonly float bodyRange;
-            private readonly float faceRange;
             private float bodyCurr;
             private float faceCurr;
         }
