@@ -24,7 +24,7 @@ namespace KK_Things
         public const string Version = "1.0.0";
         public const string Name = "DevFiddle";
 
-        internal new ManualLogSource Logger;
+        internal static new ManualLogSource Logger;
 
         public ConfigEntry<bool> TweakAmbientLight;
         public ConfigEntry<bool> TweakDirLight;

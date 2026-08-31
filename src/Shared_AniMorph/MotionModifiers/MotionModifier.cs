@@ -337,62 +337,116 @@ namespace AniMorph
 
             var posFx = curr.posFx;
 
-            if ((posFx & Fx.Freeze) != 0)
+            if ((posFx & PosFx.Freeze) != 0)
             {
                 if (curr.posFxTimeFreeze < dt)
-                    curr.posFx &= ~Fx.Freeze;
+                    curr.posFx &= ~PosFx.Freeze;
                 else
                     curr.posFxTimeFreeze -= dt;
             }
-            else if ((posFx & Fx.Slow) != 0)
+            else if ((posFx & PosFx.Slow) != 0)
             {
                 if (curr.posFxTimeSlow < dt)
-                    curr.posFx &= ~Fx.Slow;
+                    curr.posFx &= ~PosFx.Slow;
                 else
                     curr.posFxTimeSlow -= dt;
             }
-            else if ((posFx & Fx.Impact) != 0)
+            else if ((posFx & PosFx.Impulse) != 0)
             {
                 if (curr.posFxTimeImpact < dt)
-                    curr.posFx &= ~Fx.Impact;
+                    curr.posFx &= ~PosFx.Impulse;
                 else
                     curr.posFxTimeImpact -= dt;
             }
 
-            if ((posFx & Fx.Bleed) != 0)
+            if ((posFx & PosFx.Bleed) != 0)
             {
                 if (curr.posFxTimeBleed < dt)
-                    curr.posFx &= ~Fx.Bleed;
+                    curr.posFx &= ~PosFx.Bleed;
                 else
                     curr.posFxTimeBleed -= dt;
             }
 
 
             // --- Rotation ---
-
+            
             var rotFx = curr.rotFx;
+            
+            // --- Aux Effects ---
+            if (curr.rotFxAux != RotFxAux.None)
+            {
+                if (curr.rotFxTimeAux < dt)
+                    curr.rotFxAux = RotFxAux.None;
+                else
+                    curr.rotFxTimeAux -= dt;
+            }
 
-            if ((rotFx & Fx.Freeze) != 0)
+            // Rotation effects always applied sequentially, never simultaneously.
+            foreach (var fx in rotFxValues)
             {
-                if (curr.rotFxTimeFreeze < dt)
-                    curr.rotFx &= ~Fx.Freeze;                
-                else
-                    curr.rotFxTimeFreeze -= dt;
+                if ((rotFx & fx) != 0)
+                {
+                    if (curr.rotFxTime < dt)
+                    {
+                        curr.rotFx &= ~fx;
+                        curr.rotFxAux = curr.rotFxAuxQueue;
+                    }
+                    else
+                    {
+                        curr.rotFxTime -= dt;
+                    }
+                    break;
+                }
             }
-            else if ((rotFx & Fx.Impact) != 0)
-            {
-                if (curr.rotFxTimeImpact < dt)
-                    curr.rotFx &= ~Fx.Impact;
-                else
-                    curr.rotFxTimeImpact -= dt;
-            }
-            else if ((rotFx & Fx.Bleed) != 0)
-            {
-                if (curr.rotFxTimeBleed < dt)
-                    curr.rotFx &= ~Fx.Bleed;
-                else
-                    curr.rotFxTimeBleed -= dt;
-            }
+
+            //if ((rotFx & RotFx.Freeze) != 0)
+            //{
+            //    if (curr.rotFxTime < dt)
+            //        curr.rotFx &= ~RotFx.Freeze;                
+            //    else
+            //        curr.rotFxTime -= dt;
+            //}
+            //else if ((rotFx & RotFx.Slow) != 0)
+            //{
+            //    if (curr.rotFxTime < dt)
+            //        curr.rotFx &= ~RotFx.Slow;
+            //    else
+            //        curr.rotFxTime -= dt;
+            //}
+            //else if ((rotFx & RotFx.Impulse) != 0)
+            //{
+            //    if (curr.rotFxTime < dt)
+            //        curr.rotFx &= ~RotFx.Impulse;
+            //    else
+            //        curr.rotFxTime -= dt;
+            //}
+            //else if ((rotFx & RotFx.Ripple) != 0)
+            //{
+            //    if (curr.rotFxTime < dt)
+            //    {
+            //        curr.rotFxTime = dt - curr.rotFxTime;
+            //        curr.rotFx &= ~RotFx.Ripple;
+            //    }
+            //    else
+            //        curr.rotFxTime -= dt;
+            //}
+            //else if ((rotFx & RotFx.Ripple) != 0)
+            //{
+            //    if (curr.rotFxTime < dt)
+            //    {
+            //        curr.rotFx &= ~RotFx.RippleOut;
+            //    }
+            //    else
+            //        curr.rotFxTime -= dt;
+                    
+            //}
+            //else if ((rotFx & RotFx.Bleed) != 0)
+            //{
+            //    if (curr.rotFxTimeBleed < dt)
+            //        curr.rotFx &= ~RotFx.Bleed;
+            //    else
+            //        curr.rotFxTimeBleed -= dt;
+            //}
 
         }
 
@@ -620,7 +674,7 @@ namespace AniMorph
 
             var springF = velOffset * -((cfg.velSpringBase + (cfg.velSpringScl * velFactor)) * dt);
 
-            if ((curr.posFx & Fx.Impact) != 0)
+            if ((curr.posFx & PosFx.Impulse) != 0)
             {
                 springF *= (1f + (curr.posFxTimeImpact * cfg.posFxStr * curr.posAvgLen * (animSpeedInv * animSpeedInv)));
             }
@@ -677,38 +731,38 @@ namespace AniMorph
             {
                 var animFactorSq = curr.posAvgLen * (animSpeedInv * animSpeedInv);
 
-                var isFreeze   = (cfgSubFx & Fx.Freeze)   != 0;
-                var isSlowdown = (cfgSubFx & Fx.Slow) != 0;
-                var isImpulse  = (cfgSubFx & Fx.Impact)  != 0;
+                var isFreeze   = (cfgSubFx & PosFx.Freeze)   != 0;
+                var isSlowdown = (cfgSubFx & PosFx.Slow) != 0;
+                var isImpulse  = (cfgSubFx & PosFx.Impulse)  != 0;
 
                 var fxLen = cfg.posFxLen * animFactorSq;
                 var bleedLen = 0f;
 
                 if (isFreeze)
                 {
-                    curr.posFx |= Fx.Freeze;
+                    curr.posFx |= PosFx.Freeze;
                     curr.posFxTimeFreeze = fxLen;
                     bleedLen += fxLen;
                 }
 
                 if (isSlowdown)
                 {
-                    curr.posFx |= Fx.Slow;
+                    curr.posFx |= PosFx.Slow;
                     curr.posFxTimeSlow = fxLen;
                     bleedLen += fxLen;
                 }
 
                 if (isImpulse)
                 {
-                    curr.posFx |= Fx.Impact;
+                    curr.posFx |= PosFx.Impulse;
                     curr.posFxTimeImpact = fxLen;
                     vel += springF * fxLen;
                     bleedLen += fxLen;
                 }
 
-                if ((cfgSubFx & Fx.Bleed) != 0)
+                if ((cfgSubFx & PosFx.Bleed) != 0)
                 {
-                    curr.posFx |= Fx.Bleed;
+                    curr.posFx |= PosFx.Bleed;
                     curr.posFxTimeBleed = bleedLen + (fxLen * TwoThirds);
                 }
 
@@ -718,7 +772,7 @@ namespace AniMorph
                         $"Freeze[{isFreeze}({curr.posFxTimeFreeze:F3})] " +
                         $"Slowdown[{isSlowdown}({curr.posFxTimeSlow:F3})] " +
                         $"Impulse[{isImpulse}({curr.posFxTimeImpact:F3})] " +
-                        $"Bleed[{(curr.posFx & Fx.Bleed) != 0}({curr.posFxTimeBleed:F3})] " +
+                        $"Bleed[{(curr.posFx & PosFx.Bleed) != 0}({curr.posFxTimeBleed:F3})] " +
                         $"animFactorSq[{animFactorSq:F3}] " +
                         $"fxLen[{fxLen:F3}] " +
                         $"");
@@ -729,28 +783,28 @@ namespace AniMorph
 #if DEBUG
             if ((showDebug_2 & Effect.Pos) != 0)
             {
-                if ((currSubFx & Fx.Freeze) != 0)
+                if ((currSubFx & PosFx.Freeze) != 0)
                 {
                     AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
                         $"Freeze[t({curr.posFxTimeFreeze:F3})] " +
                         $"Bleed[t({curr.posFxTimeBleed:F3}), f({(1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr))):F3})] " +
                         $"");
                 }
-                else if ((currSubFx & Fx.Slow) != 0)
+                else if ((currSubFx & PosFx.Slow) != 0)
                 {
                     AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
                         $"Slow[t({curr.posFxTimeSlow:F3}), f({(1f / (1f + (curr.posFxTimeSlow * cfg.posFxStr))):F3})] " +
                         $"Bleed[t({curr.posFxTimeBleed:F3}), f({(1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr))):F3})] " +
                         $"");
                 }
-                else if ((currSubFx & Fx.Impact) != 0)
+                else if ((currSubFx & PosFx.Impulse) != 0)
                 {
                     AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
                         $"Impulse[t({curr.posFxTimeImpact:F3}), f({(1f + (curr.posFxTimeImpact * cfg.posFxStr * curr.posAvgLen * animSpeedInv)):F3})] " +
                         $"Bleed[t({curr.posFxTimeBleed:F3}), f({(1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr))):F3})] " +
                         $"");
                 }
-                else if ((currSubFx & Fx.Bleed) != 0)
+                else if ((currSubFx & PosFx.Bleed) != 0)
                 {
                     AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
                         $"Bleed[t({curr.posFxTimeBleed:F3}), f({(1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr))):F3})] " +
@@ -762,12 +816,12 @@ namespace AniMorph
 
             // --- Bleed velocity ---
 
-            if ((currSubFx & Fx.Bleed) != 0)
+            if ((currSubFx & PosFx.Bleed) != 0)
                 vel *= 1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr));
 
             var result =
-                (currSubFx & Fx.Freeze)   != 0 ? velOffset :
-                (currSubFx & Fx.Slow) != 0 ? velOffset + vel * (dt * (1f + velFactor) * (1f / (1f + (curr.posFxTimeSlow * cfg.posFxStr)))) :
+                (currSubFx & PosFx.Freeze)   != 0 ? velOffset :
+                (currSubFx & PosFx.Slow) != 0 ? velOffset + vel * (dt * (1f + velFactor) * (1f / (1f + (curr.posFxTimeSlow * cfg.posFxStr)))) :
                                                     velOffset + vel * (dt * (1f + velFactor));
 
             prev.vel = vel;
@@ -786,10 +840,10 @@ namespace AniMorph
                     $"velFactor[{(velFactor):F3}] " +
                     $"posDeltaLen[{posDeltaLen:F3}] " +
                     $"velDot[{velDot:F5}] " +
-                    $"Freeze[{(currSubFx & Fx.Freeze) != 0}] " +
-                    $"Slow[{(currSubFx & Fx.Slow) != 0}] " +
-                    $"Impulse[{(currSubFx & Fx.Impact) != 0}] " +
-                    $"Bleed[{(currSubFx & Fx.Bleed) != 0}] " +
+                    $"Freeze[{(currSubFx & PosFx.Freeze) != 0}] " +
+                    $"Slow[{(currSubFx & PosFx.Slow) != 0}] " +
+                    $"Impulse[{(currSubFx & PosFx.Impulse) != 0}] " +
+                    $"Bleed[{(currSubFx & PosFx.Bleed) != 0}] " +
                     $"");
 #endif
             return result;
@@ -893,21 +947,19 @@ namespace AniMorph
 
 
             // --- Angle Factor ---
-
-            // (3..0)
+            // ADD flat posAvgLenF to angF
+            // (0..2)
             // Visual – https://www.desmos.com/calculator/durmugdzny ('t' is in degrees).
-            var angleFactorInv = 3f / (1f + (avgAngle * RotCeilDegInv * 0.5f));
-            // (0..3)
-            var angleFactor = 3f - angleFactorInv;
-
+            var angleFactorInv = 2f / (1f + (avgAngle * RotCeilDegInv));
+            var angleFactor = 2f - angleFactorInv;
 
             // Global delta between clean current rotation and rotation we setup in the previous frame.
             var prevTorqueOffset = prev.torqueOffset;
             var delta = currCleanRot * Quaternion.Inverse(prevTorqueOffset);
 
             // --- Normal Rotation ---
-
             if (cfg.rotAxes == Axis.None)
+
             {
                 var absDeltaW = Mathf.Abs(delta.w);
 
@@ -1000,6 +1052,69 @@ namespace AniMorph
                 var dampingF = prevTorque * -((cfg.rotDampingBase + (cfg.rotDampingScl * angleFactor)) * dt);
 
 
+                if ((noiseType & NoiseType.Damping) != 0f)
+                {
+                    var noiseVec = curr.noiseRotDamp;
+                    var euler = GetPerlinVec3(noiseVec, cfg.noiseAmplRot * amplFactor, freqStep);
+
+                    dampingF = Quaternion.Euler(euler) * dampingF;
+
+                    curr.noiseRotDelta = new Vector3(noiseVec.x + freqStep, noiseVec.y + freqStep, noiseVec.z + freqStep);
+                    _dev.q3e = euler;
+                }
+
+                var currFx = curr.rotFx;
+                var currFxAux = curr.rotFxAux;
+                var torque = prevTorque;
+
+                // During stabilization add extra damping directly to the torque,
+                // as damping may be modified by the following after primary effects.
+                if ((currFxAux & RotFxAux.Stabilize) != 0)
+                {
+                    var t = curr.rotFxTimeAux * curr.rotFxTimeAuxInv;
+                    var f1 = SmoothStepN(t);
+                    var f2 = 1f - f1;
+                    //var f3 = BumpParabola(t);
+
+                    torque += dampingF * ((angleFactorInv * f2) + _dev.f4); // (BumpParabola(curr.rotFxTime * curr.rotFxTimeInv) * _dev.factor_2);
+
+                    //if (_dev.state_5)
+                    //    rotRate *= 1f + (f1 * _dev.factor_5);
+                }
+
+                if ((currFx & RotFx.Impulse) != 0)
+                {
+                    //var div = (1f + curr.rotFxTimeImpact * cfg.rotFxStr);
+                    //var factor = 1f / (div * div);
+                    //var factorInv = 1f + ((1f - factor) * angleFactor * curr.posAvgLenF);
+
+                    var factor = 1f / (1f + (curr.rotFxTime * (500f * cfg.rotFxStrInv)));
+                    var factorInv = (1f - factor) * angleFactor * _dev.factor_3;
+
+                    dampingF *= factor;
+                    accel    *= factorInv;
+                    if (_dev.state_5)
+                        rotRate  *= 1f + ((1f - factor) * angleFactor * _dev.factor_5);
+                }
+                else if ((currFx & RotFx.Haywire) != 0)
+                {
+                    var t = curr.rotFxTime * curr.rotFxTimeInv;
+                    var f1 = SmoothStepN(t);
+                    //var f2 = 1f - f1;
+                    //var f3 = BumpParabola(t);
+
+                    dampingF = vecZero; // f2;
+
+                    // Position average factor here is to control how much angle factor allowed to snowball,
+                    // 
+                    accel *= 1f + (f1 * angleFactor * curr.posAvgLenF * _dev.factor_3);
+
+                    if (_dev.state_5)
+                        rotRate *= 1f + (f1 * _dev.factor_5);
+                }
+
+
+
                 // --- Add corruption via noise ---
 
                 if ((noiseType & NoiseType.Flat) != 0)
@@ -1013,31 +1128,8 @@ namespace AniMorph
                     _dev.q1e = euler;
                 }
 
-                if ((noiseType & NoiseType.Damping) != 0f)
-                {
-                    var noiseVec = curr.noiseRotDamp;
-                    var euler = GetPerlinVec3(noiseVec, cfg.noiseAmplRot * amplFactor, freqStep);
 
-                    dampingF = Quaternion.Euler(euler) * dampingF;
-
-                    curr.noiseRotDelta = new Vector3(noiseVec.x + freqStep, noiseVec.y + freqStep, noiseVec.z + freqStep);
-                    _dev.q3e = euler;
-                }
-
-
-                if ((curr.rotFx & Fx.Impact) != 0)
-                {
-                    var div = (1f + curr.rotFxTimeImpact * cfg.rotFxStr);
-                    var factor = 1f / (div * div);
-                    var factorInv = 1f + ((1f - factor) * angleFactor * curr.posAvgLenF);
-
-                    dampingF *= factor;
-                    accel    *= factorInv;
-                    if (_dev.state_5)
-                        rotRate  *= 1f + ((1f - factor) * _dev.factor_4);
-                }
-
-                var torque = prevTorque + (accel + dampingF);
+                torque += (accel + dampingF);
 
 
                 // --- Torque Reverse Moment ---
@@ -1049,135 +1141,171 @@ namespace AniMorph
                 {
                     if (!prev.torqueDotInc)
                     {
-                        if (prev.torqueHigh && angleFactor > 0.01f)
-                        {
-                            var cfgFx = cfg.rotFx;
-
-                            var isImpact = (cfgFx & Fx.Impact) != 0;
-                            var isSlow = (cfgFx & Fx.Slow) != 0;
-                            var isFreeze = (cfgFx & Fx.Freeze) != 0;
-                            var isBleed = (cfgFx & Fx.Bleed) != 0;
-
+                        //if (prev.torqueHigh)
+                        //{
+                            // Rotational effects don't like to work together, so it's better to offer them one at a time.
+                            // Freeze wants bleed, non negotiable;
+                            // Slow wants to be alone completely;
+                            // 
+                            currFx = cfg.rotFx;
                             var len = cfg.rotFxLen * angleFactor * animSpeedInv;
 
-                            if (isFreeze)
+                            if (len > dt)
                             {
-                                curr.rotFx |= Fx.Freeze;
-                                curr.rotFxTimeFreeze = len;
-                            }
+                                if ((currFx & RotFx.Impulse) != 0)
+                                {
+                                    var factor = 1f / (1f + (len * (500f * cfg.rotFxStrInv)));
+                                    var factorInv = (1f - factor) * angleFactor * _dev.factor_3;
 
-                            if (isImpact)
-                            {
-                                curr.rotFx |= Fx.Impact;
-                                curr.rotFxTimeImpact = len;
+                                    // Apply impact to this frame by removing DampingForce from torque and re-applying it with factor.
+                                    // Also apply additional SpringForce.
+                                    torque += -dampingF + (dampingF * factor) + (accel * factorInv);
+                                    if (_dev.state_5)
+                                        rotRate *= 1f + ((1f - factor) * angleFactor * _dev.factor_5);
+                                }
+                                else if ((currFx & RotFx.Haywire) != 0)
+                                {
+                                    var lenInv = 1f / len;
 
-                                var div = (1f + curr.rotFxTimeImpact * cfg.rotFxStr);
-                                var factor = 1f / (div * div);
-                                var factorInv = (1f - factor) * angleFactor * curr.posAvgLenF;
+                                    //// Remove one frame from current progress to avoid initial (zero) step, as it wouldn't affect anything. 
+                                    //len -= dt;
 
-                                // Apply impact to this frame by removing DampingForce from torque and re-applying it with factor.
-                                // Also apply additional SpringForce.
-                                torque += -dampingF + (dampingF * factor) + (accel * factorInv);
-                                if (_dev.state_5)
-                                    rotRate *= 1f + ((1f - factor) * _dev.factor_4);
-                            }
+                                    // Store timing for further fx (Stabilize), and invert it for normalized calculations.
+                                    // normal length = len * 0.67, scale facto =: 2 * angF * (animSpeedInv * animSpeedInv)
 
-                            if (isBleed)
-                            {
-                                curr.rotFx |= Fx.Bleed;
-                                curr.rotFxTimeBleed = len * TwoThirds;
-                            }
+                                    // auxLen = cfgLen * (angleFactor ^2)
 
-                            //if (cfgFx != 0)
-                            //{
-                            //    curr.rotFx |= Fx.Cooldown;
-                            //    curr.rotFxTimeCooldown = animSpeedInv * angleFactorInv * Mathf.Max(curr.rotFxTimeFreeze, curr.rotFxTimeBleed, curr.rotFxTimeImpact, curr.rotFxTimeSlow);
-                            //}
+
+                                    // Add pos avg len factor.
+
+                                    curr.rotFxTimeAux = len * animSpeedInv;
+                                    curr.rotFxTimeAuxInv = 1f / ((len + dt) * animSpeedInv);
+
+
+                                    var t = len * lenInv;
+                                    var f1 = SmoothStepN(t);
+                                    var f2 = 1f - f1;
+                                    //var f3 = BumpParabola(t);
+
+                                    // Apply effect to this frame by removing damping from torque and re-apply it and spring forces with factors.
+                                    torque += -dampingF /*+ (dampingF * f2)*/ + (accel * (f1 * angleFactor * curr.posAvgLenF * _dev.factor_3));
+
+                                    curr.rotFxTimeInv = lenInv;
+                                    curr.rotFxAuxQueue = _dev.rotFxAux;
+
+                                    // Send torque haywire as the result of impact.     
+                                    var randRot = Quaternion.AngleAxis(
+                                        Random.value * cfg.rotFxStr * angleFactor * animSpeedInv * curr.posAvgLenF,
+                                        Random.onUnitSphere);
+
+                                    torque = randRot * torque;
+
+
+                                    if (_dev.state_5)
+                                        rotRate *= 1f + (f1 * _dev.factor_5);
+
+                                }
+                                else if ((currFx & RotFx.Freeze) != 0)
+                                {
+                                    curr.rotFxAuxQueue |= RotFxAux.Bleed;
+                                    curr.rotFxTimeAux = len * TwoThirds;
+                                }
+
+                                curr.rotFx = currFx;
+                                curr.rotFxTime = len;
 #if DEBUG
-                            if ((showDebug_1 & Effect.Rot) != 0 || (showDebug_2 & Effect.Rot) != 0)
-                                AniMorphPlugin.Logger.LogInfo($"[{transform.name}] – GetRotOffset: " +
-                                    $"Reverse Moment! " +
-                                    $"lenF[{angleFactor * animSpeedInv:F2}({angleFactor:F2} * {animSpeedInv:F2})] " +
-                                    $"torqueLen[{torque.magnitude}] " +
-                                    $"Freeze[{isFreeze} ({curr.rotFxTimeFreeze:F3})] " +
-                                    $"Bleed[{isBleed} ({curr.rotFxTimeBleed:F3})] " +
-                                    $"Impact[{isImpact} ({curr.rotFxTimeImpact:F3})] " +
-                                    $"Cooldown[{curr.rotFxTimeCooldown:F3}] " +
-                                    $"");
+                                if ((showDebug_1 & Effect.Rot) != 0 || (showDebug_2 & Effect.Rot) != 0)
+                                    AniMorphPlugin.Logger.LogInfo($"[{transform.name}] – GetRotOffset: " +
+                                        $"Reverse Moment! " +
+                                        $"lenF[{angleFactor * animSpeedInv:F2})] " +
+                                        $"angleFactor[{angleFactor:F2}] " +
+                                        $"posAvgLenF[{curr.posAvgLenF:F2}] " +
+                                        $"");
 
-                            if ((advDebug_1 & Effect.Rot) != 0)
-                                Time.timeScale = 0f;
+                                if ((advDebug_1 & Effect.Rot) != 0)
+                                    Time.timeScale = 0f;
 #endif
-                        }
+                            }
+                    }
 
-                        prev.torqueHigh = false;
-                    }
-                    else if (dot > (animSpeedInv * 1000f))
-                    {
-                        prev.torqueHigh = true;
-                    }
+                    //    prev.torqueHigh = false;
+                    //}
+                    //else if (dot > (animSpeedInv * _dev.factor_4))
+                    //{
+                    //    prev.torqueHigh = true;
+                    //}
                 }
 
 
-                var currFx = curr.rotFx;
 #if DEBUG
                 if ((showDebug_2 & Effect.Rot) != 0)
                 {
-                    if ((currFx & Fx.Freeze) != 0)
+                    if ((currFx & RotFx.Freeze) != 0)
                     {
                         AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
-                            $"Freeze[t({curr.rotFxTimeFreeze:F3})] " +
-                            $"Bleed[t({curr.rotFxTimeBleed:F3}), f({(1f / (1f + (curr.rotFxTimeBleed * cfg.rotFxStr))):F3})] " +
+                            $"Freeze[t({curr.rotFxTime:F3})] " +
                             $"");
                     }
-                    else if ((currFx & Fx.Slow) != 0)
+                    else if ((currFx & RotFx.Slow) != 0)
                     {
                         AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
-                            $"Slow[t({curr.rotFxTimeSlow:F3}), f({1f / (1f + (curr.rotFxTimeSlow * cfg.rotFxStr)):F3})] " +
-                            $"Bleed[t({curr.rotFxTimeBleed:F3}), f({(1f / (1f + (curr.rotFxTimeBleed * cfg.rotFxStr))):F3})] " +
+                            $"Slow[t({curr.rotFxTime:F3}), f({1f / (1f + (curr.rotFxTime * cfg.rotFxStr)):F3})] " +
                             $"");
                     }
-                    else if ((currFx & Fx.Impact) != 0)
+                    else if ((currFx & RotFx.Impulse) != 0)
                     {
-                        var div = (1f + curr.rotFxTimeImpact * cfg.rotFxStr);
-                        var factor = 1f / (div * div);
-                        var factorInv = 1f + ((1f - factor) * angleFactor * curr.posAvgLenF);
+                        var div = (1f + curr.rotFxTime * (500f * cfg.rotFxStrInv));
+                        var f1 = 1f / div;
+                        var f2 = (1f - f1) * angleFactor * _dev.factor_3;
 
                         AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
-                            $"ImpactFrame " +
-                            $"time[{curr.rotFxTimeImpact:F3}] " +
-                            $"dampF[{factor:F2}] " +
-                            $"springF[{factorInv:F2}] " +
-                            $"posF[{curr.posAvgLenF:F3}] " +
-                            $"angF[{angleFactor:F3}] " +
-                            $"rotRate[{rotRate:F3}] " +
-                            //$"bleedFactor[{(1f / (1f + (curr.posFxTimeBleed * cfg.posFxStr))):F3}] " +
+                            $"Impact[t({curr.rotFxTime:F3}), f1({f1:F3}) f2({f2:F3}) angF({angleFactor:F3}) rRate({rotRate:F3})] " +
                             $"");
                     }
-                    else if ((currFx & Fx.Bleed) != 0)
+                    else if ((currFx & RotFx.Haywire) != 0)
+                    {
+                        var f1 = SmoothStepN(curr.rotFxTime * curr.rotFxTimeInv);
+                        var f2 = 1f - f1;
+
+                        AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
+                            $"Ripple[t({curr.rotFxTime:F2}) f1({f1:F2}) f2({f2:F2}) angF({angleFactor:F2}) rRate({rotRate:F2})] " +
+                            $"");
+                    }
+                    if ((currFxAux & RotFxAux.Stabilize) != 0)
+                    {
+                        var t = curr.rotFxTimeAux * curr.rotFxTimeAuxInv;
+                        var f1 = SmoothStepN(t);
+                        var f2 = 1f - f1;
+                        var f3 = BumpParabola(t);
+
+                        AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
+                            $"Stabilize[t({curr.rotFxTimeAux:F2}) f1({f1:F2}) f2({f2:F2}) f3({f3:F2}) angF({angleFactor:F2})  " +
+                            $"animSpeedInv({animSpeedInv:F2}) rRate({rotRate:F2})] " +
+                            $"");
+                    }
+                    if ((currFxAux & RotFxAux.Bleed) != 0)
                     {
                         AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
-                            $"Bleed[t({curr.rotFxTimeBleed:F3}), f({(1f / (1f + (curr.rotFxTimeBleed * cfg.rotFxStr))):F3})] " +
+                            $"Bleed[t({curr.rotFxTimeAux:F3}), f({1f / (1f + (curr.rotFxTimeAux * cfg.rotFxStr)):F3})] " +
                             $"");
                     }
                 }
 #endif
 
+                // --- Bleed ---
 
-                // --- Bleed Torque ---
-
-                //if ((currFx & Fx.Bleed) != 0)
-                if (currFx == Fx.Bleed)
-                    torque *= 1f / (1f + (curr.rotFxTimeBleed * cfg.rotFxStr));
+                // Torque bleeds only when no other effects are active.
+                if ((currFxAux & RotFxAux.Bleed) != 0)
+                    torque *= 1f / (1f + (curr.rotFxTime * cfg.rotFxStr));
 
 
                 // Supposed to be far more stable then Euler angles, can't observe any difference visually.
                 //    Quaternion.AngleAxis(angVelocityLen * dt * cfg.rotRate, angVel * (1f / angVelocityLen)) * prev.adjustedRot;
 
                 var torqueOffset =
-                    (currFx & Fx.Freeze) != 0 ? prevTorqueOffset : 
-                    (currFx & Fx.Slow)   != 0 ? Quaternion.Euler(torque * (dt * rotRate * (1f / (1f + (curr.rotFxTimeSlow * cfg.rotFxStr))))) * prevTorqueOffset
-                                              : Quaternion.Euler(torque * (dt * rotRate)) * prevTorqueOffset;
+                    (currFx & RotFx.Freeze) != 0 ? prevTorqueOffset : 
+                    (currFx & RotFx.Slow)   != 0 ? Quaternion.Euler(torque * (dt * rotRate * (1f / (1f + (curr.rotFxTime * cfg.rotFxStr))))) * prevTorqueOffset
+                                                 : Quaternion.Euler(torque * (dt * rotRate)) * prevTorqueOffset;
 
                 prev.torque = torque;
                 prev.torqueOffset = torqueOffset;
@@ -1195,7 +1323,6 @@ namespace AniMorph
                         $"ang[{(Mathf.Acos(absDeltaW) * (2f * Mathf.Rad2Deg)):F0}] " +
                         $"avgAng[{avgAngle:F0}] " +
                         $"angF[{angleFactor:F2}] " +
-                        $"angF_Inv[{angleFactorInv:F2}] " +
                         $"rotRate[{rotRate:F2}] " +
                         $"dot[{dotInc}({dot:F0})] " +
                         $"");
@@ -1277,8 +1404,8 @@ namespace AniMorph
             var prevTorque = prev.torqueAxial[idx];
             var fx = curr.rotFx;
 
-            if ((fx & Fx.Bleed) != 0)
-                prevTorque *= 1f - (cfg.rotBleedStr * dt);
+            //if ((fx & RotFx.Bleed) != 0)
+            //    prevTorque *= 1f - (cfg.rotBleedStr * dt);
 
             var twistAxis = axis switch
             {
@@ -1363,10 +1490,10 @@ namespace AniMorph
             {
                 if (torqueDot < 1f)
                 {
-                    if ((cfg.rotFx & Fx.Freeze) != 0)
-                        curr.rotFx |= Fx.Freeze;
-                    if ((cfg.rotFx & Fx.Bleed) != 0)
-                        curr.rotFx |= Fx.Bleed;
+                    if ((cfg.rotFx & RotFx.Freeze) != 0)
+                        curr.rotFx |= RotFx.Freeze;
+                    //if ((cfg.rotFx & RotFx.Bleed) != 0)
+                    //    curr.rotFx |= RotFx.Bleed;
 
                     curr.rotAxialHighTorque &= ~axis;
                     var shockAngF = absAngle * (1f / 45f);
@@ -1375,7 +1502,7 @@ namespace AniMorph
                     if ((showDebug_1 & Effect.Rot) != 0)
                         AniMorphPlugin.Logger.LogInfo($"[{transform.name}] – GetRotOffset: " +
                             $"RotFreeze! " +
-                            $"freezeTime[{curr.rotFxTimeFreeze:F3} absAngle[{absAngle:F3}]");
+                            $"freezeTime[{curr.rotFxTime:F3} absAngle[{absAngle:F3}]");
 
                     if ((advDebug_1 & Effect.Rot) != 0)
                         Time.timeScale = 0f;
@@ -1947,24 +2074,25 @@ namespace AniMorph
 
             // --- Position sub effects ---
 
-            var forbiddenFx = baseCfg.forbidFx;
-            var configFx = pluginConfig.PosSubFx.Value;
-            var allowedFx = Fx.None;
+            var posFx = pluginConfig.PosFx.Value;
+            var forbidPosFx = baseCfg.forbidPosFx;
 
-            foreach (var fx in fxValues)
+            foreach (var fx in posFxValues)
             {
-                if ((configFx & fx) != 0 && (forbiddenFx & fx) == 0)
-                    allowedFx |= fx;
+                if ((forbidPosFx & fx) != 0)
+                    posFx &= ~fx;
             }
-            cfg.posFx = allowedFx;
-            cfg.posFxStr = pluginConfig.PosSubFxStr.Value;
-            cfg.posFxLen = pluginConfig.PosSubFxLen.Value;
+            cfg.posFx = posFx;
+            cfg.posFxStr = pluginConfig.PosFxStr.Value;
+            cfg.posFxLen = pluginConfig.PosFxLen.Value;
 
 
             if (isRot)
             {
-                cfg.rotSpringBase = baseCfg.rotSpringCfg * pluginConfig.RotSpring.Value * 100f;
-                cfg.rotDampingBase = baseCfg.rotDampingCfg * pluginConfig.RotDamping.Value;
+                cfg.rotSpringBase = baseCfg.rotSpring * pluginConfig.RotSpring.Value * 100f;
+                cfg.rotDampingBase = baseCfg.rotDamping * pluginConfig.RotDamping.Value;
+                cfg.rotSpringScl = cfg.rotSpringBase * baseCfg.rotSpringScl;
+                cfg.rotDampingScl = cfg.rotDampingBase * baseCfg.rotDampingScl;
                 cfg.rotRate = baseCfg.rotRateCfg * pluginConfig.RotRate.Value;
                 //cfg.rotFreezeThreshold = 1000f * cfg.rotSpring * cfg.rotRate;
                 // TODO
@@ -1995,6 +2123,21 @@ namespace AniMorph
                         cfg.rotActiveAxesInv = 1f / activeAxes;
                 }
 
+                // --- Rotational sub effects ---
+
+                var rotFx = pluginConfig.RotFx.Value;
+                var forbidRotFx = baseCfg.forbidRotFx;
+
+                foreach (var fx in rotFxValues)
+                {
+                    if ((forbidRotFx & fx) != 0)
+                        rotFx &= ~fx;
+                }
+
+                cfg.rotFx = rotFx;
+                cfg.rotFxStr = pluginConfig.RotFxStr.Value;
+                cfg.rotFxStrInv = 1f / cfg.rotFxStr;
+                cfg.rotFxLen = pluginConfig.RotFxLen.Value;
             }
 
             if (isScl)
@@ -2534,13 +2677,14 @@ namespace AniMorph
             internal float velDampingScl;
             //internal float velRate;
 
-            internal Fx posFx;
+            internal PosFx posFx;
             internal float posFxStr;
             internal float posFxLen;
 
-            internal Fx rotFx;
-            internal float rotFxStr = 30f;
-            internal float rotFxLen = 0.1f;
+            internal RotFx rotFx;
+            internal float rotFxStr;
+            internal float rotFxStrInv;
+            internal float rotFxLen;
 
             //internal Vector3 posLimitPositive;
             //internal Vector3 posLimitNegative;
@@ -2572,7 +2716,7 @@ namespace AniMorph
             internal float sclRate;
             internal float sclDistort;
             internal float sclBleedStr = 5f;
-            internal Fx sclSubEffects;
+            internal PosFx sclSubEffects;
 
             //internal float sclStr; 
             //internal float sclRateInv;
@@ -2618,7 +2762,7 @@ namespace AniMorph
 
         protected class Current
         {
-            internal Fx posFx;
+            internal PosFx posFx;
             internal float posFxTimeImpact;
             internal float posFxTimeSlow;
             internal float posFxTimeFreeze;
@@ -2634,12 +2778,18 @@ namespace AniMorph
             internal Quaternion rotCleanLocal;
             internal Quaternion rotCleanInv;
 
-            internal Fx rotFx;
-            internal float rotFxTimeImpact;
-            internal float rotFxTimeSlow;
-            internal float rotFxTimeFreeze;
-            internal float rotFxTimeBleed;
-            internal float rotFxTimeCooldown;
+
+            // Rotational effects only applied as singles or in sequential pairs,
+            // therefore two fields for timers are enough.
+            internal RotFx rotFx;
+            // Auxiliary effects that play sequentially after and/or on top of normal ones,
+            // in order to slowly stabilization axial velocity.4
+            internal RotFxAux rotFxAux;
+            internal RotFxAux rotFxAuxQueue;
+            internal float rotFxTime;
+            internal float rotFxTimeInv;
+            internal float rotFxTimeAux;
+            internal float rotFxTimeAuxInv;
 
             //internal bool rotHighTorque;
             internal Axis rotAxialHighTorque;
@@ -2684,7 +2834,7 @@ namespace AniMorph
                 posAvgLen = Mathf.MoveTowards(posAvgLen, posCleanDeltaTotalLen * animLoopFrameCountInv, dt * 10f);
 
                 // Visual – https://www.desmos.com/calculator/ljbv5ruoli
-                posAvgLenF = 3.2f - (3f / (1 + posAvgLen));
+                posAvgLenF = 3.2f - (3f / (1f + posAvgLen));
 
                 if (posAvgLen != 0f)
                     posAvgLenInv = 1f / posAvgLen; 
@@ -2792,9 +2942,11 @@ namespace AniMorph
 
             internal float factor_1 = 1f / 60f;
             internal float factor_2 = 1f;
+
+            // Substitute for Config.rotFxStr  during dev.
             internal float factor_3 = 1f;
-            internal float factor_4 = 1f;
-            internal float factor_5 = 1f;
+            internal float factor_4 = 0f;
+            internal float factor_5 = 0.67f;
 
             internal Vector3 devRotApp = Vector3.one;
 
@@ -2815,9 +2967,11 @@ namespace AniMorph
 
             internal float f1;
             internal float f2;
-            internal float f3;
-            internal float f4;
+            internal float f3 = 1f;
+            internal float f4 = 0.33f;
             internal float f5;
+
+            internal RotFxAux rotFxAux;
         }
 
 

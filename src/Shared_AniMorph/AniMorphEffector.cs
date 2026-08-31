@@ -225,7 +225,9 @@ namespace AniMorph
                 posAppNegative: new Vector3(1f, 1f, 0f),
                 isLeft: true,
                 velSpringScl: 1f,
-                velDamping: 1f
+                velDamping: 1f,
+                rotSpringScl: 1f,
+                rotDampingScl: 0.25f
                 ),
             new (
                 name:           Bust1R,
@@ -234,7 +236,9 @@ namespace AniMorph
                 posAppPositive: Vector3.one,
                 posAppNegative: new Vector3(TwoThirds, 1f, 0f),
                 velSpringScl: 1f,
-                velDamping: 1f
+                velDamping: 1f,
+                rotSpringScl: 1f,
+                rotDampingScl: 0.25f
                 ),
 
             // Those 2 inherit position directly from Neck_J transform, which is a part of ribcage tandem.
@@ -387,10 +391,10 @@ namespace AniMorph
                             allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
 
-                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
-                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppPositive: new Vector3(0.67f, 0.67f, 0f),
+                            posAppNegative: new Vector3(0.67f, 1f, 0f),
 
-                            forbidFx:       Fx.Impact | Fx.Freeze
+                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
                             ),
 
                         new (
@@ -398,13 +402,13 @@ namespace AniMorph
                             allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos | Effect.Rot,
 
-                            posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
-                            posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+                            posAppPositive: new Vector3(0.33f, 0.67f, 0.33f),
+                            posAppNegative: new Vector3(0.33f, 1f, 0.67f),
 
                             posInhPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
                             posInhNegative: new Vector3(TwoThirds, 1f, /*OneThird*/TwoThirds),
 
-                            forbidFx:       Fx.Impact | Fx.Freeze
+                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
                             ),
 
                         new (
@@ -413,7 +417,7 @@ namespace AniMorph
                             inheritEffects: Effect.Pos,
 
                             posAppPositive: new Vector3(0.5f, 0.5f, 1f),
-                            posAppNegative: new Vector3(0.5f, 0.5f, 1f),
+                            posAppNegative: new Vector3(0.5f, 0.33f, 1f),
 
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, 1f, 1f),
@@ -422,7 +426,7 @@ namespace AniMorph
                             noiseRotCfg:    1f,
                             initAnimRot:    true,
 
-                            forbidFx:       Fx.Impact | Fx.Freeze
+                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
                             ),
 
                         new(
@@ -460,14 +464,17 @@ namespace AniMorph
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, 1f, OneThird),
 
-                            forbidFx:       Fx.Impact | Fx.Slow | Fx.Freeze | Fx.Bleed
+                            forbidPosFx:       PosFx.Impulse | PosFx.Slow | PosFx.Freeze | PosFx.Bleed
                             ),
                     ]
             },
             {
                 new (
                     name:           Waist2,
-                    allowedEffects: Effect.Pos | Effect.Rot
+                    allowedEffects: Effect.Pos | Effect.Rot,
+                    rotDampingScl: 0.25f,
+
+                    forbidRotFx: RotFx.Haywire
                     ),
                     [
                         new (
@@ -482,7 +489,8 @@ namespace AniMorph
 
                             overrideMasterIsParent: true,
 
-                            forbidFx:       Fx.Impact | Fx.Freeze
+                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze,
+                            forbidRotFx: RotFx.Haywire
                             ),
                         new (
                             name:           ButtL,
@@ -497,9 +505,6 @@ namespace AniMorph
                             velDamping:     0.5f,
                             velDampingScl:  1f,
 
-                            rotSpringCfg:   1f,
-                            rotDampingCfg:  1f,
-                            rotRateCfg:     3f,
                             dotFlipSign:    true
                             ),
                         new (
@@ -513,10 +518,10 @@ namespace AniMorph
                             velSpring:      0.5f,
                             velSpringScl:   1f,
                             velDamping:     0.5f,
-                            velDampingScl:  1f,
-                            rotSpringCfg:   1f + TwoThirds,
-                            rotDampingCfg:  TwoThirds,
-                            rotRateCfg:     3f
+                            velDampingScl:  1f
+
+                            //rotSpring:   1f + TwoThirds,
+                            //rotDamping:   TwoThirds,
                             ),
                         new (
                             name:           Kokan,
@@ -525,14 +530,18 @@ namespace AniMorph
                             posAppPositive: new Vector3(OneThird, OneThird, TwoThirds),
                             posAppNegative: new Vector3(OneThird, 1f, TwoThirds),
                             velSpring:   1f, // TwoThirds,
-                            velDamping:  1f //1f + TwoThirds
+                            velDamping:  1f, //1f + TwoThirds,
+
+                            forbidRotFx: RotFx.Haywire
                             ),
                         new (
                             name:           Ana,
                             allowedEffects: Effect.None,
                             inheritEffects: Effect.Pos | Effect.Rot,
                             posAppPositive: new Vector3(1f, 1f, 1f),
-                            posAppNegative: Vector3.one
+                            posAppNegative: Vector3.one,
+
+                            forbidRotFx: RotFx.Haywire
                             ),
 
 
@@ -1172,8 +1181,8 @@ namespace AniMorph
             /// <param name="velSpringScl"></param>
             /// <param name="velDamping"></param>
             /// <param name="velDampingScl"></param>
-            /// <param name="rotSpringCfg"></param>
-            /// <param name="rotDampingCfg"></param>
+            /// <param name="rotSpring"></param>
+            /// <param name="rotDamping"></param>
             /// <param name="rotRateCfg"></param>
             /// <param name="sclSpringCfg"></param>
             /// <param name="sclDampingCfg"></param>
@@ -1202,7 +1211,8 @@ namespace AniMorph
                 Vector3 posInhPositive = new(),
                 Vector3 posInhNegative = new(),
 
-                Fx forbidFx = Fx.None,
+                PosFx forbidPosFx = PosFx.None,
+                RotFx forbidRotFx = RotFx.None,
 
                 float velSpring = 1f,
                 float velSpringScl = 0.5f,
@@ -1210,8 +1220,10 @@ namespace AniMorph
                 float velDampingScl = 1f,
                 //float velRateCfg = 1f,
 
-                float rotSpringCfg = 1f,
-                float rotDampingCfg = 1f,
+                float rotSpring = 1f,
+                float rotSpringScl = 0.5f,
+                float rotDamping = 1f,
+                float rotDampingScl = 0.5f,
                 float rotRateCfg = 1f,
                 //float rotAngleCfg = 1f,
 
@@ -1252,7 +1264,8 @@ namespace AniMorph
                 this.posInhPositive = (posInhPositive == Vector3.zero) ? Vector3.one : posInhPositive;
                 this.posInhNegative = (posInhNegative == Vector3.zero) ? Vector3.one : posInhNegative;
 
-                this.forbidFx = forbidFx;
+                this.forbidPosFx    = forbidPosFx;
+                this.forbidRotFx    = forbidRotFx;
 
                 this.velSpring      = velSpring;
                 this.velSpringScl   = velSpringScl;
@@ -1260,9 +1273,11 @@ namespace AniMorph
                 this.velDampingScl  = velDampingScl;
                 //this.velRate     = velRateCfg;
 
-                this.rotSpringCfg   = rotSpringCfg;
-                this.rotDampingCfg  = rotDampingCfg;
-                this.rotRateCfg     = rotRateCfg;
+                this.rotSpring     = rotSpring;
+                this.rotSpringScl  = rotSpringScl;
+                this.rotDamping    = rotDamping;
+                this.rotDampingScl = rotDampingScl;
+                this.rotRateCfg    = rotRateCfg;
                 //this.rotAngleCfg    = rotAngleCfg;
 
                 this.sclSpringCfg   = sclSpringCfg;
@@ -1301,7 +1316,8 @@ namespace AniMorph
             internal Vector3 posInhPositive;
             internal Vector3 posInhNegative;
 
-            internal Fx forbidFx;
+            internal PosFx forbidPosFx;
+            internal RotFx forbidRotFx;
 
             internal float velSpring;
             internal float velSpringScl;
@@ -1309,8 +1325,10 @@ namespace AniMorph
             internal float velDampingScl;
             //internal float velRate;
 
-            internal float rotSpringCfg;
-            internal float rotDampingCfg;
+            internal float rotSpring;
+            internal float rotSpringScl;
+            internal float rotDamping;
+            internal float rotDampingScl;
             internal float rotRateCfg;
             //internal float rotAngleCfg;
 

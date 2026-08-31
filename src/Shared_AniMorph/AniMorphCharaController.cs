@@ -32,6 +32,7 @@ namespace AniMorph
         private Vector3 _devRotBackForthEuler = new Vector3(0f, 60f, 0f);
         private float _devRotOnceRate = 0.5f;
 
+        private ActionType _actionType;
 
         //public bool DevRotate
         //{
@@ -47,24 +48,28 @@ namespace AniMorph
         //}
         public bool DevRotateOnce
         {
-            get => _verbotenRotateOnce;
+            get;
             set
             {
+                if (value && field) return;
+
                 if (value)
                 {
                     //DevRotate = false;
                     _verbotenRotateAmount = 0f;
                     _verbotenStartRot = ChaControl.transform.rotation;
                 }
-                _verbotenRotateOnce = value;
+                field = value;
             }
         }
 
         public bool DevRotateBackForth
         {
-            get => _verbotenRotBackForth;
+            get;
             set
             {
+                if (value && field) return;
+
                 if (value)
                 {
                     _verbotenRotateAmount = 0f;
@@ -72,22 +77,23 @@ namespace AniMorph
                 }
                 else
                 {
-
                     ChaControl.transform.rotation = _verbotenStartRot;
                 }
-                _verbotenRotBackForth = value;
+                field = value;
             }
         }
 
-        private bool _follow;
-        private bool Follow
+        private bool DevFollow
         {
-            get => _follow;
+            get;
             set  
-            { 
-                _follow = value; 
+            {
+                if (value && field) return;
+
                 _prevPosition = _bust.position; 
                 _prevRotation = _bust.rotation;
+
+                field = value;
             }
         }
 
@@ -97,8 +103,6 @@ namespace AniMorph
         private Quaternion _prevRotation;
 
         //private bool _verbotenRotate;
-        private bool _verbotenRotateOnce;
-        private bool _verbotenRotBackForth;
         private float _verbotenRotateAmount;
         private Quaternion _verbotenStartRot = Quaternion.identity;
 
@@ -277,13 +281,13 @@ namespace AniMorph
 
         private Vector3 _devMoveStartPos;
         private float _devMoveAngle = 0f;   
-        private bool _verbotenMove;
         private bool DevMove
         {
-            get => _verbotenMove;
+            get;
             set
             {
-                _verbotenMove = value;
+                if (value && field) return;
+
                 if (value)
                 {
                     _devMoveStartPos = transform.position;
@@ -292,6 +296,8 @@ namespace AniMorph
                 {
                     transform.position = _devMoveStartPos;
                 }
+
+                field = value;
             }
         }
 
@@ -300,6 +306,22 @@ namespace AniMorph
         {
             base.Update();
             //if (DevRotate) ChaControl.transform.rotation *= Quaternion.Euler(_devRotEuler * Time.deltaTime);
+
+            if (Input.GetKeyDown(KeyCode.U))
+            {
+                if (_actionType == ActionType.RotOnce)
+                {
+                    DevRotateOnce = true;
+                }
+                else if (_actionType == ActionType.RotBackForth)
+                {
+                    DevRotateBackForth = true;
+                }
+                else if (_actionType == ActionType.PosMove)
+                {
+                    DevMove = true;
+                }
+            }
 
             if (DevRotateOnce)
             {
@@ -367,7 +389,7 @@ namespace AniMorph
                 ChaControl.transform.rotation = _verbotenStartRot * Quaternion.Euler(_devRotBackForthEuler * absT);
             }
 
-            if (_follow)
+            if (DevFollow)
             {
                 //_camera.rotation *= Quaternion.Inverse(_prevRotation) * _bust.rotation;
                 _camera.position += _bust.position - _prevPosition;
@@ -376,7 +398,7 @@ namespace AniMorph
                 _prevRotation = _bust.rotation;
             }
 
-            if (_verbotenMove)
+            if (DevMove)
             {
                 var degLimit = 360f * Mathf.Deg2Rad;
                 _devMoveAngle += _devMoveSpeed * Time.deltaTime;
@@ -458,6 +480,15 @@ namespace AniMorph
                 }
             }
         }
+#if DEBUG
+        private enum ActionType
+        {
+            RotOnce,
+            RotBackForth,
+            PosMove
+        }
+
+#endif
 
     }
 }

@@ -10,48 +10,45 @@ namespace KK_Things
 {
     internal static class DevFiddleHSceneShaderHelper
     {
-        private static bool IsInit => _hSceneProc != null;
-
-        private static HSceneProc _hSceneProc;
         private static Shader _shader;
-        internal static void OnChangeAnimator(HSceneProc hSceneProc)
-        {
-            // Already initiated for this HScene.
-            if (_hSceneProc != null) return;
-
-            if (_shader == null)
-            {
-                _shader = MaterialEditorPlugin.LoadedShaders
-                    .Where(kv => kv.Key.Equals("Az/StandardItemCutout"))
-                    .FirstOrDefault().Value.Shader;
-
-                if (_shader == null) return;
-            }
-
-            _hSceneProc = hSceneProc;
-        }
-
+        private const string ShaderName = "Az/StandardItemCutout";
+        private const string AtributeGloss = "_Glossiness";
         internal static void OnSetItem(HandCtrl handCtrl, int area)
         {
-            if (!IsInit) return;
+            var shader = _shader;
+
+            if (shader == null)
+            {
+                shader = MaterialEditorPlugin.LoadedShaders
+                    .Where(kv => kv.Key.Equals(ShaderName))
+                    .FirstOrDefault().Value.Shader;
+
+                if (shader == null)
+                {
+                    DevFiddlePlugin.Logger.LogWarning($"Couldn't find Shader[{ShaderName}]");
+                    return;
+                }
+
+                _shader = shader;
+            }
 
             var item = handCtrl.useAreaItems[area];
             var mat = item.renderBody.sharedMaterial;
             var name = item.obj.name;
             
-            if (mat.shader == _shader) return;
+            if (mat.shader == shader) return;
             
-            mat.shader = _shader;
+            mat.shader = shader;
             mat.SetFloat("_NormalMapScale", 2f);
             mat.SetFloat("_ShadowTransitionPower", 1f);
 
             if (name.Equals("p_tang") || name.Equals("p_item_vibe"))
             {
-                mat.SetFloat("_Glossiness", 0.9f);
+                mat.SetFloat(AtributeGloss, 0.9f);
             }
             else if (name.StartsWith("p_item_denma", StringComparison.Ordinal))
             {
-                mat.SetFloat("_Glossiness", 0.7f);
+                mat.SetFloat(AtributeGloss, 0.7f);
             }
         }
     }

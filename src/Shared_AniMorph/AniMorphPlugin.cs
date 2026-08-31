@@ -60,7 +60,9 @@ namespace AniMorph
 
         internal static readonly NoiseType[] noiseTypeValues = Enum.GetValues(typeof(NoiseType)) as NoiseType[];
 
-        internal static readonly Fx[] fxValues = Enum.GetValues(typeof(Fx)) as Fx[];
+        internal static readonly PosFx[] posFxValues = Enum.GetValues(typeof(PosFx)) as PosFx[];
+        internal static readonly RotFx[] rotFxValues = Enum.GetValues(typeof(RotFx)) as RotFx[];
+        internal static readonly RotFxAux[] rotFxAuxValues = Enum.GetValues(typeof(RotFxAux)) as RotFxAux[];
 
 
         private float _settingChangedTimestamp;
@@ -185,15 +187,14 @@ namespace AniMorph
                     posSpring: 0.67f,
                     posDamping: 0.67f,
 
-                    posFx: Fx.Slow | Fx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.33f,
 
                     rotSpring: 1f,
                     rotDamping: 10f,
                     rotRate: 3f,
-
-                    rotFx: Fx.None,
+                    rotFx: PosFx.None,
                     rotFxStr: 30f,
                     rotFxLen: 0.22f
 
@@ -221,7 +222,7 @@ namespace AniMorph
                     posSpring: 0.75f,
                     posDamping: 0.75f,
 
-                    posFx: Fx.Slow | Fx.Freeze | Fx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Freeze | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
@@ -279,14 +280,16 @@ namespace AniMorph
 
                     posSpring: 1f,
                     posDamping: 0.75f,
-
-                    posFx: Fx.Slow | Fx.Freeze | Fx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Freeze | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
                     rotSpring: 0.6f,
                     rotDamping: 10f,
                     rotRate: 3.33f,
+                    rotFx: PosFx.None,
+                    rotFxStr: 30f,
+                    rotFxLen: 0.22f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -336,13 +339,16 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 1f, 
-                    posFx: Fx.Impact | Fx.Freeze | Fx.Bleed,
+                    posFx: PosFx.Impulse | PosFx.Freeze | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
                     rotSpring: 0.5f,
                     rotDamping: 7f,
                     rotRate: 3f,
+                    rotFx: PosFx.None,
+                    rotFxStr: 30f,
+                    rotFxLen: 0.22f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -448,13 +454,16 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 0.67f,
-                    posFx: Fx.Impact | Fx.Slow | Fx.Bleed,
+                    posFx: PosFx.Impulse | PosFx.Slow | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
                     rotSpring: 0.3f,
                     rotDamping: 10f,
                     rotRate: 3f,
+                    rotFx: PosFx.None,
+                    rotFxStr: 30f,
+                    rotFxLen: 0.22f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -498,13 +507,16 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 1f,
-                    posFx: Fx.Slow | Fx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Bleed,
                     posFxStr: 30f,
                     posFxLen: 0.33f,
 
                     rotSpring: 1f,
                     rotDamping: 10f,
                     rotRate: 3f,
+                    rotFx: PosFx.None,
+                    rotFxStr: 30f,
+                    rotFxLen: 0.22f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -661,10 +673,10 @@ namespace AniMorph
         // TODO. Should be non-flag enum after dev.
         // Probably not anymore.
         [Flags]
-        public enum Fx
+        public enum PosFx
         {
             None     = 0,
-            Impact   = 1 << 0,
+            Impulse   = 1 << 0,
             Slow     = 1 << 1,
             Freeze   = 1 << 2,
             // TODO. Integrate for automatic usage after dev.
@@ -672,14 +684,33 @@ namespace AniMorph
             //// TODO. Remove dev option.
             //Cooldown = 1 << 4,
         }
+        [Flags]
+        public enum RotFx
+        {
+            None    = 0,
+            Freeze  = (1 << 0),
+            Slow    = (1 << 1),
+            Impulse = (1 << 2),
+            Haywire = (1 << 3),
+            Ripple  = (1 << 4),
+        }
+        [Flags]
+        internal enum RotFxAux
+        {
+            None = 0,
+            Stabilize = (1 << 0),
+            Bleed = (1 << 1),
+        }
+
+
 
         [Flags]
         public enum NoiseType
         {
             None     = 0,
-            Flat     = 1 << 0,
-            Delta    = 1 << 1,
-            Damping     = 1 << 2,
+            Flat     = (1 << 0),
+            Delta    = (1 << 1),
+            Damping  = (1 << 2),
         }
 
         public class ConfigType
@@ -707,7 +738,7 @@ namespace AniMorph
                 float posSpring,
                 float posDamping,
 
-                Fx posFx,
+                PosFx posFx,
                 float posFxStr,
                 float posFxLen,
 
@@ -725,7 +756,7 @@ namespace AniMorph
                 float? rotDamping = null,
                 float? rotRate = null,
 
-                Fx? rotFx = null,
+                PosFx? rotFx = null,
                 float? rotFxStr = null,
                 float? rotFxLen = null,
 
@@ -816,7 +847,7 @@ namespace AniMorph
 
                 if (noiseTypeScl != null && noiseAmplScl != null)
                 {
-                    NoiseTypeScl = config.Bind(name, "Noise Type Rot", (NoiseType)noiseTypeScl,
+                    NoiseTypeScl = config.Bind(name, "Noise Type Scl", (NoiseType)noiseTypeScl,
                         new ConfigDescription("", null,
                         new ConfigurationManagerAttributes { Order = order - 9, ShowRangeAsPercent = false }));
 
@@ -847,16 +878,16 @@ namespace AniMorph
                     new ConfigDescription("0 – hard jelly\n1 – soft jelly", 
                     null, new ConfigurationManagerAttributes { Order = order - 20, ShowRangeAsPercent = false }));
 
-                PosSubFx = config.Bind(name, "PosFx", posFx,
+                PosFx = config.Bind(name, "PosFx", posFx,
                     new ConfigDescription("Work best in pairs, Impulse wants Bleed to look good.", null,
                     new ConfigurationManagerAttributes { Order = order - 21 }));
 
-                PosSubFxStr = config.Bind(name, "PosFxStr", posFxStr,
-                    new ConfigDescription("", 
-                    null, new ConfigurationManagerAttributes { Order = order - 22 }));
+                PosFxStr = config.Bind(name, "PosFxStr", posFxStr,
+                    new ConfigDescription("",
+                    new AcceptableValueRange<float>(1f, 100f), new ConfigurationManagerAttributes { Order = order - 22 }));
 
 
-                PosSubFxLen = config.Bind(name, "PosFxLen", posFxLen,
+                PosFxLen = config.Bind(name, "PosFxLen", posFxLen,
                     new ConfigDescription("", new AcceptableValueRange<float>(0f, 100f), 
                     new ConfigurationManagerAttributes { Order = order - 23, ShowRangeAsPercent = false }));
 
@@ -876,17 +907,29 @@ namespace AniMorph
                         new ConfigDescription("The rate of change of the rotational lag, measured in degrees per second.", // Probably
                         null/*new AcceptableValueRange<float>(0.1f, 10f)*/, new ConfigurationManagerAttributes { Order = order - 50, ShowRangeAsPercent = false }));
 
-                    RotSubFx = config.Bind(name, "RotFx", (Fx)rotFx,
-                        new ConfigDescription("Work best in pairs, Impulse wants Bleed to look good.", null,
-                        new ConfigurationManagerAttributes { Order = order - 21 }));
+                    RotFx = config.Bind(name, "RotFx", (RotFx)rotFx,
+                        new ConfigDescription(
+                            "Activates on detection of momentum reversal of considerable angular velocity\n" +
+                            "   Freeze  – freeze angular velocity\n" +
+                            "   Slow    – slow down angular velocity\n" +
+                            "   Impulse – amplify angular velocity", 
+                            null,
+                        new ConfigurationManagerAttributes { Order = order - 51 }));
 
-                    RotSubFxStr = config.Bind(name, "RotFxStr", (float)rotFxStr,
-                        new ConfigDescription("",
-                        null, new ConfigurationManagerAttributes { Order = order - 22 }));
+                    RotFxStr = config.Bind(name, "RotFxStr", (float)rotFxStr,
+                        new ConfigDescription(
+                            "Freeze  – bigger value makes rotation settle down faster after freeze.\n" +
+                            "Slow    – tba.n\n" +
+                            "Impulse – bigger value makes impulse bigger." ,
+                        new AcceptableValueRange<float>(1f, 100f), new ConfigurationManagerAttributes { Order = order - 52 }));
 
-                    RotSubFxLen = config.Bind(name, "RotFxLen", (float)rotFxLen,
-                        new ConfigDescription("", new AcceptableValueRange<float>(0f, 100f),
-                        new ConfigurationManagerAttributes { Order = order - 23, ShowRangeAsPercent = false }));
+                    RotFxLen = config.Bind(name, "RotFxLen", (float)rotFxLen,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, 1f),
+                        new ConfigurationManagerAttributes { Order = order - 53, ShowRangeAsPercent = false }));
+
+                    RotFxStab = config.Bind(name, "RotFxStab", (float)rotFxLen,
+                        new ConfigDescription("", new AcceptableValueRange<float>(0f, 1f),
+                        new ConfigurationManagerAttributes { Order = order - 54, ShowRangeAsPercent = false }));
                 }
 
 
@@ -1011,18 +1054,19 @@ namespace AniMorph
             public ConfigEntry<float> PosSpring;
             public ConfigEntry<float> PosDamping;
 
-            public ConfigEntry<Fx> PosSubFx;
-            public ConfigEntry<float> PosSubFxStr;
-            public ConfigEntry<float> PosSubFxLen;
+            public ConfigEntry<PosFx> PosFx;
+            public ConfigEntry<float> PosFxStr;
+            public ConfigEntry<float> PosFxLen;
 
 
             public ConfigEntry<float> RotSpring;
             public ConfigEntry<float> RotDamping;
             public ConfigEntry<float> RotRate;
 
-            public ConfigEntry<Fx> RotSubFx;
-            public ConfigEntry<float> RotSubFxStr;
-            public ConfigEntry<float> RotSubFxLen;
+            public ConfigEntry<RotFx> RotFx;
+            public ConfigEntry<float> RotFxStr;
+            public ConfigEntry<float> RotFxLen;
+            public ConfigEntry<float> RotFxStab;
 
 
 
