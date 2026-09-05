@@ -62,7 +62,7 @@ namespace AniMorph
 
         internal static readonly PosFx[] posFxValues = Enum.GetValues(typeof(PosFx)) as PosFx[];
         internal static readonly RotFx[] rotFxValues = Enum.GetValues(typeof(RotFx)) as RotFx[];
-        internal static readonly RotFxAux[] rotFxAuxValues = Enum.GetValues(typeof(RotFxAux)) as RotFxAux[];
+        internal static readonly FxAux[] rotFxAuxValues = Enum.GetValues(typeof(FxAux)) as FxAux[];
 
 
         private float _settingChangedTimestamp;
@@ -187,7 +187,7 @@ namespace AniMorph
                     posSpring: 0.67f,
                     posDamping: 0.67f,
 
-                    posFx: PosFx.Slow | PosFx.Bleed,
+                    posFx: PosFx.Slow,
                     posFxStr: 30f,
                     posFxLen: 0.33f,
 
@@ -222,7 +222,7 @@ namespace AniMorph
                     posSpring: 0.75f,
                     posDamping: 0.75f,
 
-                    posFx: PosFx.Slow | PosFx.Freeze | PosFx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Freeze,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
@@ -280,7 +280,7 @@ namespace AniMorph
 
                     posSpring: 1f,
                     posDamping: 0.75f,
-                    posFx: PosFx.Slow | PosFx.Freeze | PosFx.Bleed,
+                    posFx: PosFx.Slow | PosFx.Freeze,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
@@ -339,7 +339,7 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 1f, 
-                    posFx: PosFx.Impulse | PosFx.Freeze | PosFx.Bleed,
+                    posFx: PosFx.Impulse | PosFx.Freeze,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
@@ -454,7 +454,7 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 0.67f,
-                    posFx: PosFx.Impulse | PosFx.Slow | PosFx.Bleed,
+                    posFx: PosFx.Impulse | PosFx.Slow,
                     posFxStr: 30f,
                     posFxLen: 0.22f,
 
@@ -507,7 +507,7 @@ namespace AniMorph
 
                     posSpring: 0.67f,
                     posDamping: 1f,
-                    posFx: PosFx.Slow | PosFx.Bleed,
+                    posFx: PosFx.Slow,
                     posFxStr: 30f,
                     posFxLen: 0.33f,
 
@@ -676,13 +676,9 @@ namespace AniMorph
         public enum PosFx
         {
             None     = 0,
-            Impulse   = 1 << 0,
-            Slow     = 1 << 1,
-            Freeze   = 1 << 2,
-            // TODO. Integrate for automatic usage after dev.
-            Bleed    = 1 << 3,
-            //// TODO. Remove dev option.
-            //Cooldown = 1 << 4,
+            Freeze = 1 << 0,
+            Slow = 1 << 1,
+            Impulse   = 1 << 2,
         }
         [Flags]
         public enum RotFx
@@ -692,13 +688,14 @@ namespace AniMorph
             Slow    = (1 << 1),
             Impulse = (1 << 2),
             Haywire = (1 << 3),
-            Ripple  = (1 << 4),
         }
         [Flags]
-        internal enum RotFxAux
+        internal enum FxAux
         {
             None = 0,
+            // Increases damping.
             Stabilize = (1 << 0),
+            // Decreases torque.
             Bleed = (1 << 1),
         }
 
@@ -909,10 +906,11 @@ namespace AniMorph
 
                     RotFx = config.Bind(name, "RotFx", (RotFx)rotFx,
                         new ConfigDescription(
-                            "Activates on detection of momentum reversal of considerable angular velocity\n" +
-                            "   Freeze  – freeze angular velocity\n" +
-                            "   Slow    – slow down angular velocity\n" +
-                            "   Impulse – amplify angular velocity", 
+                            "Activates on the momentum reversal for the length of the effect\n" +
+                            "   Freeze  – freeze the rotation\n" +
+                            "   Slow    – slowdown the rotation\n" +
+                            "   Impulse – add extra angular velocity to the rotation\n" +
+                            "   Haywire – send the rotation haywire", 
                             null,
                         new ConfigurationManagerAttributes { Order = order - 51 }));
 
@@ -921,7 +919,7 @@ namespace AniMorph
                             "Freeze  – bigger value makes rotation settle down faster after freeze.\n" +
                             "Slow    – tba.n\n" +
                             "Impulse – bigger value makes impulse bigger." ,
-                        new AcceptableValueRange<float>(1f, 100f), new ConfigurationManagerAttributes { Order = order - 52 }));
+                        new AcceptableValueRange<float>(0f, 3f), new ConfigurationManagerAttributes { Order = order - 52 }));
 
                     RotFxLen = config.Bind(name, "RotFxLen", (float)rotFxLen,
                         new ConfigDescription("", new AcceptableValueRange<float>(0f, 1f),

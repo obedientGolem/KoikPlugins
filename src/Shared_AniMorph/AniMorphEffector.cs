@@ -225,9 +225,9 @@ namespace AniMorph
                 posAppNegative: new Vector3(1f, 1f, 0f),
                 isLeft: true,
                 velSpringScl: 1f,
-                velDamping: 1f,
-                rotSpringScl: 1f,
-                rotDampingScl: 0.25f
+                velDamping: 1f
+                //rotSpringScl: 1f,
+                //rotDampingScl: 0.25f
                 ),
             new (
                 name:           Bust1R,
@@ -236,9 +236,9 @@ namespace AniMorph
                 posAppPositive: Vector3.one,
                 posAppNegative: new Vector3(TwoThirds, 1f, 0f),
                 velSpringScl: 1f,
-                velDamping: 1f,
-                rotSpringScl: 1f,
-                rotDampingScl: 0.25f
+                velDamping: 1f
+                //rotSpringScl: 1f,
+                //rotDampingScl: 0.25f
                 ),
 
             // Those 2 inherit position directly from Neck_J transform, which is a part of ribcage tandem.
@@ -464,7 +464,7 @@ namespace AniMorph
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, 1f, OneThird),
 
-                            forbidPosFx:       PosFx.Impulse | PosFx.Slow | PosFx.Freeze | PosFx.Bleed
+                            forbidPosFx:       PosFx.Impulse | PosFx.Slow | PosFx.Freeze
                             ),
                     ]
             },
