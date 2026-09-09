@@ -497,7 +497,7 @@ namespace AniMorph
                             //allowedEffects: Effect.None,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.PosOffset | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(TwoThirds, 1, TwoThirds),
+                            posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
                             posAppNegative: new Vector3(1f, 1f, 1f),
 
                             velSpring:      0.5f,
@@ -512,7 +512,7 @@ namespace AniMorph
                             //allowedEffects: Effect.None,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.PosOffset | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.Pos | Effect.Rot,
-                            posAppPositive: new Vector3(1f, 1, TwoThirds),
+                            posAppPositive: new Vector3(1f, TwoThirds, TwoThirds),
                             posAppNegative: new Vector3(TwoThirds, 1f, 1f),
                             dotFlipSign:    true,
                             velSpring:      0.5f,
