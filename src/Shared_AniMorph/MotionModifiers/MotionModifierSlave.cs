@@ -166,7 +166,7 @@ namespace AniMorph
                     $"posOffset({posOffset.x:F3},{posOffset.y:F3},{posOffset.z:F3}) " +
                     $"");
 
-            OnPostUpdateModifier(ref prev, ref curr, dt);
+            OnPostUpdateModifier(ref cfg, ref prev, ref curr, dt);
 
         }
 

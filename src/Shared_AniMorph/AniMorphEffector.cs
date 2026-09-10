@@ -561,7 +561,8 @@ namespace AniMorph
                             dotScl_pos: new(0f, 0f, 0.0825f),
                             overrideMasterIsParent: true,
                             isLeft: true,
-                            rotApplication: new Vector3(0f, 1f, 0f)
+                            rotApplication: new Vector3(0f, 1f, 0f),
+                            rotFxStr: TwoThirds
                             ),
                         new (
                             name:           Thigh2L,
@@ -577,7 +578,8 @@ namespace AniMorph
                             dotScl_pos: new(0f, 0f, 0.0375f),
                             overrideMasterIsParent: true,
                             isLeft: true,
-                            rotApplication: new Vector3(0f, 1f, 0f)
+                            rotApplication: new Vector3(0f, 1f, 0f),
+                            rotFxStr: 1f
                             ),
                         new (
                             name:           Thigh3L,
@@ -594,7 +596,8 @@ namespace AniMorph
                             dotScl_pos: new(0f, 0f, 0.0125f), //0.0625f
                             overrideMasterIsParent: true,
                             isLeft: true,
-                            rotApplication: new Vector3(0f, 1f, 0f)
+                            rotApplication: new Vector3(0f, 1f, 0f),
+                            rotFxStr: OneThird
                             ),
                         new (
                             name:           Thigh1R,
@@ -1226,7 +1229,9 @@ namespace AniMorph
                 float rotDampingScl = 0.5f,
                 float rotRateCfg = 1f,
                 //float rotAngleCfg = 1f,
-
+                float rotFxStr = 1f,
+                float rotFxLen = 1f,
+                
                 float sclSpringCfg = 1f,
                 float sclDampingCfg = 1f,
                 float sclRateCfg = 1f,
@@ -1271,14 +1276,16 @@ namespace AniMorph
                 this.velSpringScl   = velSpringScl;
                 this.velDamping     = velDamping;
                 this.velDampingScl  = velDampingScl;
-                //this.velRate     = velRateCfg;
+                //this.velRate      = velRateCfg;
 
-                this.rotSpring     = rotSpring;
-                this.rotSpringScl  = rotSpringScl;
-                this.rotDamping    = rotDamping;
-                this.rotDampingScl = rotDampingScl;
-                this.rotRateCfg    = rotRateCfg;
+                this.rotSpring      = rotSpring;
+                this.rotSpringScl   = rotSpringScl;
+                this.rotDamping     = rotDamping;
+                this.rotDampingScl  = rotDampingScl;
+                this.rotRateCfg     = rotRateCfg;
                 //this.rotAngleCfg    = rotAngleCfg;
+                this.rotFxStr       = rotFxStr;
+                this.rotFxLen       = rotFxLen;
 
                 this.sclSpringCfg   = sclSpringCfg;
                 this.sclDampingCfg  = sclDampingCfg;
@@ -1331,6 +1338,8 @@ namespace AniMorph
             internal float rotDampingScl;
             internal float rotRateCfg;
             //internal float rotAngleCfg;
+            internal float rotFxStr;
+            internal float rotFxLen;
 
             internal float sclSpringCfg;
             internal float sclDampingCfg;

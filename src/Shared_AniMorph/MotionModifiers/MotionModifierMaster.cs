@@ -138,7 +138,7 @@ namespace AniMorph
                     );
             }
 
-            OnPostUpdateModifier(ref prev, ref curr, dt);
+            OnPostUpdateModifier(ref cfg, ref prev, ref curr, dt);
         }
     }
 }

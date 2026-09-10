@@ -195,7 +195,7 @@ namespace AniMorph
                     rotDamping: 10f,
                     rotRate: 3f,
                     rotFx: PosFx.None,
-                    rotFxStr: 30f,
+                    rotFxStr: 1f,
                     rotFxLen: 0.22f
 
 
@@ -288,7 +288,7 @@ namespace AniMorph
                     rotDamping: 10f,
                     rotRate: 3.33f,
                     rotFx: PosFx.None,
-                    rotFxStr: 30f,
+                    rotFxStr: 1f,
                     rotFxLen: 0.22f,
 
                     sclSpring: 1f,
@@ -347,7 +347,7 @@ namespace AniMorph
                     rotDamping: 7f,
                     rotRate: 3f,
                     rotFx: PosFx.None,
-                    rotFxStr: 30f,
+                    rotFxStr: 1f,
                     rotFxLen: 0.22f,
 
                     sclSpring: 1f,
@@ -378,62 +378,6 @@ namespace AniMorph
             #endregion
 
 
-            //#region Tummy
-
-            //ConfigDic.Add(Body.Tummy,
-            //    new(
-            //        body: Body.Tummy,
-            //        config: Config,
-            //        order: 6000,
-            //        effect: Effect.Pos | Effect.Rot,
-            //        disableWhenClothes: ClothesKind.None,
-
-            //        noiseAmplitudePos: 0.45f,
-            //        noiseAmplitudeRot: 5f,
-            //        noiseAmplitudeScl: 0.15f,
-
-            //        posSpring: 21f,
-            //        posDamping: 0.5f,
-            //        posShockStr: 1f,
-            //        posShockThreshold: 0.15f,
-            //        posFreezeThreshold: 0.25f,
-            //        posFreezeLen: 0.05f,
-            //        posBleedStr: 5f,
-            //        posBleedLen: 0.1f,
-            //        //posGravity: 0f,
-
-            //        rotSpring: 15f,
-            //        rotDamping: 0.2f,
-            //        rotRate: 2f,
-            //        //AngularApplicationMaster: Axis.Z,
-            //        //AngularApplicationSlave: Axis.X | Axis.Y,
-
-            //        sclStr: 0.35f,
-            //        sclRate: 8f,
-            //        sclDistortion: 0.4f,
-            //        sclPreserveVolume: true,
-
-            //        tetherMultiplier: 2f,
-            //        tetherFrequency: 2f,
-            //        tetherDamping: 0.3f,
-            //        tetherMaxDeg: 30,
-
-            //        rotOffsetRollDeg: 20,
-            //        rotOffsetRollFaceUpFactor: 3,
-
-            //        posOffsetPitchFaceDown: 0.0175f,
-            //        posOffsetPitchUpsideDown: 0.05f,
-            //        posOffsetRoll: new Vector3(0.0175f, -0.02f, 0f),
-
-            //        sclOffsetFaceUp: new Vector3(0f, 0f, 0.15f),
-            //        sclOffsetFaceUpPerpAxesFactor: 1f,
-            //        sclOffsetFaceDown: new Vector3(0f, 0f, 0.2f),
-            //        sclOffsetFaceDownPerpAxesFactor: 1f
-            //        )
-            //    );
-
-            //#endregion
-
             #region Pelvis
 
             ConfigDic.Add(Body.Pelvis,
@@ -462,7 +406,7 @@ namespace AniMorph
                     rotDamping: 10f,
                     rotRate: 3f,
                     rotFx: PosFx.None,
-                    rotFxStr: 30f,
+                    rotFxStr: 1f,
                     rotFxLen: 0.22f,
 
                     sclSpring: 1f,
@@ -513,9 +457,9 @@ namespace AniMorph
 
                     rotSpring: 1f,
                     rotDamping: 10f,
-                    rotRate: 3f,
+                    rotRate: 6f,
                     rotFx: PosFx.None,
-                    rotFxStr: 30f,
+                    rotFxStr: 1f,
                     rotFxLen: 0.22f,
 
                     sclSpring: 1f,
@@ -628,7 +572,7 @@ namespace AniMorph
         [Flags]
         public enum Axis
         {
-            None = 0,
+            All = 0,
             X = 1 << 0,
             Y = 1 << 1,
             Z = 1 << 2,
