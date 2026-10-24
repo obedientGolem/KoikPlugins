@@ -97,8 +97,10 @@ namespace AniMorph
 
             // --- Update Noise Params ---
 
-            var amplFactor = animSpeed * Mathf.Min(1f, curr.posAvgLen * (1f + TwoThirds));
+            var amplFactor = _dev.state_3 ? animSpeedF + (curr.posAvgLenF - animSpeedF) * _dev.f6 : animSpeedF * curr.posAvgLenF;
             var freqStep = cfg.noiseFreq * animSpeed * dt;
+            _dev.f3 = animSpeedF;
+            _dev.f5 = curr.posAvgLenF;
 
 
             // --- Update Offsets ---
@@ -110,7 +112,7 @@ namespace AniMorph
                 posOffset += GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
 
             if ((effects & Effect.Rot) != 0)
-                rotOffset += GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
+                rotOffset += GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, animSpeedF, amplFactor, freqStep);
             else
                 // Required for correct application of local position.
                 curr.rotCleanLocal = GetCleanLocalRot(ref prev);
