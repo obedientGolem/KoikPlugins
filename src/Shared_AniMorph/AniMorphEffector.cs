@@ -386,6 +386,9 @@ namespace AniMorph
                     [
                         new (
                             name:           Spine1,
+                            // Why those effects?
+                            // Pos - to ~simulate movement of 8 - 10(12?) ribs as they float around, contract and expand.
+                            // Rot - 
                             allowedEffects: Effect.Pos | Effect.Rot,
                             inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
 
@@ -1251,7 +1254,7 @@ namespace AniMorph
                 float velSpringBase = 1f,
                 float velSpringScl = 0.5f,
                 float velDampingBase = 1f,
-                float velDampingScl = 1f,
+                float velDampingScl = 0.5f,
                 //float velRateCfg = 1f,
 
                 float rotSpringBase = 1f,

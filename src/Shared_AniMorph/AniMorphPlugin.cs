@@ -521,7 +521,7 @@ namespace AniMorph
             }
         }
 
-        private void OnSettingChanged(object sender, EventArgs e) => _settingChangedTimestamp = Time.time + TwoThirds;
+        private void OnSettingChanged(object sender, EventArgs e) => _settingChangedTimestamp = Time.time + 0.44f;
 
         private void AdjustAllowedEffects(object sender, EventArgs e)
         {
@@ -823,18 +823,26 @@ namespace AniMorph
                 PosDamping = config.Bind(name, "Position Damping", posDamping,
                     new ConfigDescription(
                         "0 – returns back like a jelly\n" +
-                        "1 – returns back like a cotton candy" +
+                        "1 – returns back like a cotton candy\n" +
                         "The balance between Spring and Damping is the main defining factor of the positional catch-up.",
                     new AcceptableValueRange<float>(0f, 1f), new ConfigurationManagerAttributes { Order = order - 20, ShowRangeAsPercent = false }));
 
                 PosFx = config.Bind(name, "Position Fx", posFx,
-                    new ConfigDescription("Works best solo or in pairs,\nlength and strength should be adjusted manually for a pair.", null,
+                    new ConfigDescription(
+                        "Works best solo or in pairs. Reduce length when in a pair.\n" +
+                        "Triggered after velocity reverse." +
+                        $"{AniMorphPlugin.PosFx.Freeze} – stands still for a moment.\n" +
+                        $"{AniMorphPlugin.PosFx.Slow} – slows-down the acceleration.\n" +
+                        $"{AniMorphPlugin.PosFx.Impulse} – speeds-up the acceleration.", 
+                        null,
                     new ConfigurationManagerAttributes { Order = order - 21 }));
 
                 PosFxStr = config.Bind(name, "Position Fx Strength", posFxStr,
-                    new ConfigDescription("",
+                    new ConfigDescription(
+                        $"{AniMorphPlugin.PosFx.Freeze} – no effect.\n" +
+                        $"{AniMorphPlugin.PosFx.Slow} – how slow to go.\n" +
+                        $"{AniMorphPlugin.PosFx.Impulse} – how fast to go.",
                     new AcceptableValueRange<float>(0f, 1f), new ConfigurationManagerAttributes { Order = order - 22, ShowRangeAsPercent = false }));
-
 
                 PosFxLen = config.Bind(name, "Position Fx Length", posFxLen,
                     new ConfigDescription("", new AcceptableValueRange<float>(0f, 1f), 

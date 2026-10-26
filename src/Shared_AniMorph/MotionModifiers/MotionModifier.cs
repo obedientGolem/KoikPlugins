@@ -262,7 +262,7 @@ namespace AniMorph
             //UpdateVelocityShock(ref cfg, ref curr, ref prev, dt, dtInv);
 
             if ((effects & Effect.Pos) != 0)
-                posOffset = GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, amplFactor, freqStep);
+                posOffset = GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, animSpeedF, amplFactor, freqStep);
 
             if ((effects & Effect.Rot) != 0)
                 rotOffset = GetRotOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, animSpeedF, amplFactor, freqStep);
@@ -345,15 +345,15 @@ namespace AniMorph
             // --- Position ---
 
             var posFx = curr.posFx;
-            var posFxAux = curr.posFxAux;
+            //var posFxAux = curr.posFxAux;
 
-            if (posFxAux != FxAux.None)
-            {
-                if (curr.posFxTimeAux < dt)
-                    curr.posFxAux = FxAux.None;
-                else
-                    curr.posFxTimeAux -= dt;
-            }
+            //if (posFxAux != FxAux.None)
+            //{
+            //    if (curr.posFxTimeAux < dt)
+            //        curr.posFxAux = FxAux.None;
+            //    else
+            //        curr.posFxTimeAux -= dt;
+            //}
 
             if (posFx != PosFx.None)
             {
@@ -364,7 +364,7 @@ namespace AniMorph
                     if (que == PosFx.None)
                     {
                         posFx = PosFx.None;
-                        curr.posFxAux = curr.posFxQueueAux;
+                        //curr.posFxAux = curr.posFxQueueAux;
                     }
                     else
                     {
@@ -624,7 +624,7 @@ namespace AniMorph
         #region Position
 
 
-        protected Vector3 GetPosOffset(ref Config cfg, ref Current curr, ref Previous prev, float dt, float dtInv, float animSpeed, float animSpeedInv, float amplFactor, float freqStep)
+        protected Vector3 GetPosOffset(ref Config cfg, ref Current curr, ref Previous prev, float dt, float dtInv, float animSpeed, float animSpeedInv, float animSpeedF, float amplFactor, float freqStep)
         {
             var posDeltaLen = curr.posCleanDeltaLen;
             var posDelta = curr.posCleanDelta;
@@ -687,29 +687,31 @@ namespace AniMorph
             var posDeltaLenFactor = 1f - (1f / (1f + posDeltaLen * dtInv * 5f));
 
             // From previous frame.
-            var velFactor = curr.velFactor;
-            velFactor = Mathf.MoveTowards(velFactor, posDeltaLenFactor, dt * (1f + velFactor));
+            var velF = curr.velFactor;
+            velF = Mathf.MoveTowards(velF, posDeltaLenFactor, dt * (1f + velF));
 
-            var springF = velOffset * -((cfg.velSpringBase + (cfg.velSpringScl * velFactor)) * dt);
+            var springF = velOffset * -((cfg.velSpringBase + (cfg.velSpringScl * velF)) * dt);
 
-            var dampingF = prevVel * ((cfg.velDampingBase + (cfg.velDampingScl * velFactor)) * dt);
+            var dampingF = prevVel * ((cfg.velDampingBase + (cfg.velDampingScl * velF)) * dt);
 
             var accelRate = 1f;
 
             if ((fx & PosFx.Impulse) != 0)
             {
-                var f = SmoothStepN(fx_t) * fx_str * velFactor;
+                var f = SmoothStepN(fx_t) * velF * fx_str * (animSpeedF * 2f);
+                var f1 = 1f + f;
+                var f2 = (1f - f) * (1f - f);
 
-                springF *= 1f + f;
-                dampingF *= 1f - f;
+                springF  *= f1;
+                dampingF *= f2; 
 
                 if (_dev.state_5)
-                    accelRate *= 1f + f;
+                    accelRate *= f1;
             }
 
             // --- Corrupt damping ---
 
-            if ((noiseType & NoiseType.Damping) != 0f)
+            if((noiseType & NoiseType.Damping) != 0f)
             {
 #if DEBUG
                 var oldDampingF = dampingF;
@@ -757,17 +759,17 @@ namespace AniMorph
                 fx_t = 1f;
                 fx_t_inv = 0f;
 
-                var len = cfg.posFxLen * velFactor * animSpeedInv;
-                var lenInv = 1f / len;
+                var len = cfg.posFxLen * velF * animSpeedInv;
 
                 curr.posFxTime = curr.posFxTimeBase = len;
-                curr.posFxTimeInv = lenInv;
+                curr.posFxTimeInv = 1f / len;
 
 
-                var auxTime = len * animSpeedInv;
-                curr.posFxTimeAux = auxTime;
-                curr.posFxTimeAuxInv = 1f / auxTime;
-                curr.posFxQueueAux = _dev.posFxAux;
+                //var auxTime = len * animSpeedInv;
+                //curr.posFxTimeAux = auxTime;
+                //curr.posFxTimeAuxInv = 1f / ((len + dt) * animSpeedInv);
+                //curr.posFxQueueAux = _dev.posFxAux;
+
 
                 foreach (var fxValue in posFxValues)
                 {
@@ -783,11 +785,16 @@ namespace AniMorph
 
                 if ((fx & PosFx.Impulse) != 0)
                 {
-                    var f = fx_str * velFactor;
+                    // TODO.
+                    // This non-normalized animSpeedFactor will result in an absolute wonder
+                    // for the Omega ADHD folks (anim speed > 3, aka non-native in game), too bad.
+                    var f = velF * fx_str * (animSpeedF * 2f);
+                    var f1 = 1f + f;
+                    var f2 = f * f;
 
                     // vel + (dampingF + springF) * f
                     // It removes from velocity damping with coef (1 - f) and adds extra spring with coef (f).
-                    vel += (dampingF + springF) * f;
+                    vel += (dampingF * f2) + (springF * f1);
 
                     if (_dev.state_5)
                         accelRate *= 1f + f;
@@ -796,9 +803,10 @@ namespace AniMorph
 
                 if ((showDebug_2 & Effect.Pos) != 0)
                     AniMorphPlugin.Logger.LogInfo($"[{transform.name}] – GetPosOffset: " +
-                        $"VelocityReverse " +
-                        $"len[{len:F2})] " +
-                        $"velFactor[{velFactor:F2}] " +
+                                    $"Reverse Moment! " +
+                        $"lenF[{velF * animSpeedInv:F2})] " +
+                        $"velF[{velF:F2}] " +
+                        $"animSpeedF[{animSpeedF:F2}]" +
                         $"");
 
             }
@@ -819,34 +827,35 @@ namespace AniMorph
                 }
                 else if ((fx & PosFx.Impulse) != 0)
                 {
-                    var f = SmoothStepN(fx_t) * fx_str * velFactor;
-                    var f_inv = 1f - f;
+                    var f = SmoothStepN(fx_t) * velF * fx_str * (animSpeedF * 2f);
+                    var f1 = 1f + f;
+                    var f2 = (1f - f) * (1f - f);
 
                     AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
-                        $"Impulse[t({fx_t:F2}), f({f:F2}) f_inv({f_inv:F2})] " +
+                        $"Impulse[t({fx_t:F2}), f({f:F2}), f1({f1:F2}), f2({f2:F2})] " +
                         $"");
                 }
-                if ((curr.posFxAux & FxAux.Bleed) != 0)
-                {
-                    var tAux = curr.posFxTimeAux * curr.posFxTimeAuxInv;
+                //if ((curr.posFxAux & FxAux.Bleed) != 0)
+                //{
+                //    var tAux = curr.posFxTimeAux * curr.posFxTimeAuxInv;
 
-                    AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
-                        $"Bleed[t({tAux:F2}), f({1f - SmoothStepN(tAux) * fx_str * OneThird:F2})] " +
-                        $"");
-                }
+                //    AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
+                //        $"Bleed[t({tAux:F2}), f({1f - SmoothStepN(tAux) * fx_str * velF:F2})] " +
+                //        $"");
+                //}
             }
-             
-#endif 
+
+#endif
 
             // --- Bleed velocity ---
 
-            if ((curr.posFxAux & FxAux.Bleed) != 0)
-                vel *= 1f - SmoothStepN(curr.posFxTimeAux * curr.posFxTimeAuxInv) * fx_str * OneThird;
+            //if (curr.posFxAux == FxAux.Bleed)
+            //    vel *= 1f - SmoothStepN(curr.posFxTimeAux * curr.posFxTimeAuxInv) * fx_str * velF;
 
             var result =
                 (fx & PosFx.Freeze) != 0 ? velOffset :
-                (fx & PosFx.Slow)   != 0 ? velOffset + vel * (dt * (1f + velFactor) * (fx_t_inv + (fx_t_inv * fx_t_inv * fx_t_inv * fx_t_inv - fx_t_inv) * fx_str)) :
-                                           velOffset + vel * (dt * (1f + velFactor) * accelRate);
+                (fx & PosFx.Slow)   != 0 ? velOffset + vel * (dt * (1f + velF) * (fx_t_inv + (fx_t_inv * fx_t_inv * fx_t_inv * fx_t_inv - fx_t_inv) * fx_str)) :
+                                           velOffset + vel * (dt * (1f + velF) * accelRate);
 
             prev.vel = vel;
             prev.velOffset = result;
@@ -854,7 +863,7 @@ namespace AniMorph
             prev.velDotInc = fx != 0 || dotIncrease;
 
             // Storing it in previous makes it awkward to access for other methods in later calculations.
-            curr.velFactor = velFactor;
+            curr.velFactor = velF;
 #if DEBUG
             if ((showDebug_1 & Effect.Pos) != 0)
                 AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetPosOffset: " +
@@ -863,7 +872,7 @@ namespace AniMorph
                     $"vel({vel.x:F3},{vel.y:F3},{vel.z:F3}) " +
                     $"springF({springF.x:F3},{springF.y:F3},{springF.z:F3}), " +
                     $"dampingF({dampingF.x:F3},{dampingF.y:F3},{dampingF.z:F3}) " +
-                    $"velFactor[{(velFactor):F3}] " +
+                    $"velFactor[{(velF):F3}] " +
                     $"posDeltaLen[{posDeltaLen:F3}] " +
                     $"velDot[{velDot:F5}] " +
                     $"");
@@ -1255,7 +1264,7 @@ namespace AniMorph
                     {
                         var t = curr.rotFxTimeAux * curr.rotFxTimeAuxInv;
 
-                        auxFxLog = $"— Bleed[t({t:F2} - {curr.rotFxTimeAux:F2}), f({1f - (SmoothStepN(t) * fx_str):F2})]";
+                        auxFxLog = $"— Bleed[t({t:F2} - {curr.rotFxTimeAux:F2}), f({1f - (SmoothStepN(t) * fx_str * angF):F2})]";
                     }
 
 
@@ -1297,9 +1306,7 @@ namespace AniMorph
                 // Torque bleeds only when no other effects are active.
                 if (fx_aux == FxAux.Bleed)
                 {
-                    var t = curr.rotFxTimeAux * curr.rotFxTimeAuxInv;
-
-                    torque *= 1f - (SmoothStepN(t) * fx_str);
+                    torque *= 1f - (SmoothStepN(curr.rotFxTimeAux * curr.rotFxTimeAuxInv) * fx_str * angF);
                 }
                     
 
@@ -2854,14 +2861,14 @@ namespace AniMorph
         {
             internal PosFx posFx;
             internal PosFx posFxQueue;
-            internal FxAux posFxAux;
-            internal FxAux posFxQueueAux;
+            //internal FxAux posFxAux;
+            //internal FxAux posFxQueueAux;
             internal float posFxTime;
             // Stored timing to periodically avoid div op.
             internal float posFxTimeBase;
             internal float posFxTimeInv;
-            internal float posFxTimeAux;
-            internal float posFxTimeAuxInv;
+            //internal float posFxTimeAux;
+            //internal float posFxTimeAuxInv;
 
             internal float posAvgLen;
             internal float posAvgLenF;
