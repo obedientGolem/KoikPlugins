@@ -13,6 +13,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using LBUtils;
 using static AniMorph.MotionModifier;
+using System.IO;
+using System.Xml.Serialization;
 
 namespace AniMorph
 {
@@ -26,12 +28,13 @@ namespace AniMorph
 #endif
     public class AniMorphPlugin : BaseUnityPlugin
     {
+#if VR
+        public const string Name = "Anisotropic Morph VR";
+        public const string GUID = "koik.anisotropicmorph.vr";
+#else
+        public const string Name = "Anisotropic Morph";
         public const string GUID = "koik.anisotropicmorph";
-        public const string Name = "Anisotropic Morph"
-#if DEBUG
-            + " [DEBUG]"
 #endif
-            ;
         public const string Version = "0.9";
 
         internal const float OneThird = (1f / 3f);
@@ -45,12 +48,14 @@ namespace AniMorph
         public static ConfigEntry<bool> MaleEnableDB;
         public static ConfigEntry<bool> IK_SecondPass;
         public static ConfigEntry<float> GlobalNoiseFreq;
+        public static ConfigEntry<IK_BodyPartMask> IK_PosOffset;
 
         public static ConfigEntry<bool> DevResetOnLag;
 
-
+        private const float Ceiling = 2f;
 
         public static readonly Dictionary<Body, ConfigType> ConfigDic = [];
+        internal static AniMorphXml AuxConfig;
 
         internal static readonly ClothesKind[] clothesKindValues = Enum.GetValues(typeof(ClothesKind)) as ClothesKind[];
 
@@ -67,28 +72,6 @@ namespace AniMorph
 
         private float _settingChangedTimestamp;
 
-
-        //private int _prevFrameCount;
-        //private int ConsecutiveFrameCounter
-        //{
-        //    get => field;
-
-        //    set
-        //    {
-        //        var frameCount = Time.frameCount;
-
-        //        if (value == 0 || frameCount - _prevFrameCount > 1)
-        //        {
-        //            field = 0;
-        //        }
-        //        else
-        //        {
-        //            field += value;
-        //        }
-        //        _prevFrameCount = frameCount;
-        //    }
-        //}
-
         private static readonly List<string> _currLoadedScenes = [];
 
 
@@ -99,21 +82,66 @@ namespace AniMorph
         {
             Logger = base.Logger;
 
-            DevResetOnLag = Config.Bind("", "DevResetOnLag", false, 
+            SceneManager.sceneLoaded += TryEnable;
+        }
+
+        private void TryEnable(UnityEngine.SceneManagement.Scene scene, LoadSceneMode mode)
+        {
+            if (!scene.name.Equals("Title", StringComparison.Ordinal)) return;
+
+            SceneManager.sceneLoaded -= TryEnable;
+
+#if VR
+            if (!KK_VR.VRPlugin.PluginEnabled)
+            {
+                Destroy(this);
+                return;
+            }
+#else
+            var enable = false;
+
+            var type = AccessTools.TypeByName("KK_VR.VRPlugin");
+            if (type == null)
+            {
+                enable = true;
+            }
+            else
+            {
+                var prop = type.GetProperty("PluginEnabled", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+
+                if (prop == null || prop.PropertyType != typeof(bool) || !(bool)prop.GetValue(null, null))
+                {
+                    enable = true;
+                }
+            }
+
+            if (!enable)
+            {            
+                Destroy(this);
+                return;
+            }
+
+#endif
+
+
+            DevResetOnLag = Config.Bind("", "DevResetOnLag", false,
                 new ConfigDescription("", null, new ConfigurationManagerAttributes { Order = 200 }));
 
-            EnableSex = Config.Bind("", "EnableSex", Sex.Male | Sex.Female, 
+            EnableSex = Config.Bind("", "EnableSex", Sex.Male | Sex.Female,
                 new ConfigDescription("Choose none to disable", null, new ConfigurationManagerAttributes { Order = 100 }));
 
-            EnableScene = Config.Bind("", "EnableScene", Scn.Adv | Scn.Talk | Scn.HScene, 
+            EnableScene = Config.Bind("", "EnableScene", Scn.Adv | Scn.Talk | Scn.HScene,
                 new ConfigDescription("Choose none to disable", null, new ConfigurationManagerAttributes { Order = 99 }));
 
-            IK_SecondPass = Config.Bind("", "IK SecondPass", false, 
+            IK_SecondPass = Config.Bind("", "IK SecondPass", false,
                 new ConfigDescription("", null, new ConfigurationManagerAttributes { Order = 98 }));
 
-            GlobalNoiseFreq = Config.Bind("", "Noise frequency", 1.33f, 
-                new ConfigDescription("How fast noise corruption changes\nTime in seconds", new AcceptableValueRange<float>(0.33f, 3f), 
+            GlobalNoiseFreq = Config.Bind("", "Noise frequency", 1.33f,
+                new ConfigDescription("How fast noise corruption changes\nTime in seconds", new AcceptableValueRange<float>(0.33f, 3f),
                 new ConfigurationManagerAttributes { Order = 97, ShowRangeAsPercent = false }));
+
+            IK_PosOffset = Config.Bind("", "IK PosOffset", IK_BodyPartMask.None,
+                new ConfigDescription("Reload the plugin (on/off in this config menu) or the character to update effect.", null, new ConfigurationManagerAttributes { Order = 96 }));
 
             CharacterApi.RegisterExtraBehaviour<AniMorphCharaController>(GUID);
 
@@ -127,6 +155,10 @@ namespace AniMorph
                     AddSettingChangedParam(value, handler);
             }
 
+            ReadXML();
+
+            IK_PosOffset.SettingChanged += (_, _1) => ReadXML();
+
             Config.SettingChanged += OnSettingChanged;
 
             MaleEnableDB = Config.Bind("", "MaleEnableDB", true, new ConfigDescription("Force enable Dynamic Bones on males in Main Game as they are usually turned off", null, new ConfigurationManagerAttributes { Order = 99 }));
@@ -139,6 +171,8 @@ namespace AniMorph
 
             SceneManager.sceneLoaded += OnSceneLoaded;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
+
+
         }
 
         private void Update()
@@ -153,7 +187,34 @@ namespace AniMorph
         }
 
 
-        #endregion
+#endregion
+
+
+
+        internal void ReadXML()
+        {
+            var dir = Path.Combine(
+                Path.GetDirectoryName(Info.Location),
+                "AniMorph.xml"
+                );
+
+            var serializer = new XmlSerializer(typeof(AniMorphXml));
+
+            if (!File.Exists(dir))
+            {
+                AuxConfig = new();
+
+                using var stream = File.Create(dir);
+
+                serializer.Serialize(stream, AuxConfig);
+            }
+            else
+            {
+                using var stream = File.OpenRead(dir);
+
+                AuxConfig = (AniMorphXml)serializer.Deserialize(stream);
+            }
+        }
 
 
         #region SceneCheck
@@ -194,7 +255,7 @@ namespace AniMorph
                     rotSpring: 1f,
                     rotDamping: 1f,
                     rotRate: 3f,
-                    rotFx: PosFx.None,
+                    rotFx: RotFx.None,
                     rotFxStr: 1f,
                     rotFxLen: 0.22f
 
@@ -216,21 +277,22 @@ namespace AniMorph
                     disableWhenClothes: ClothesKind.None,
 
                     noiseAmplPos: 0.5f,
-                    noiseAmplRot: null,
+                    noiseAmplRot: 0.025f,
                     noiseAmplScl: 0.15f,
 
                     posSpring: 0.75f,
                     posDamping: 0.75f,
 
-                    posFx: PosFx.Slow | PosFx.Freeze,
+                    posFx: PosFx.Slow,
                     posFxStr: 0.5f,
                     posFxLen: 0.11f,
 
-                    rotSpring: null,
-                    rotDamping: null,
-                    rotRate: null,
-                    //AngularApplicationMaster: Axis.Z,
-                    //AngularApplicationSlave: Axis.X | Axis.Y,
+                    rotSpring: 0.67f,
+                    rotDamping: 0.67f,
+                    rotRate: 3f,
+                    rotFx: RotFx.None,
+                    rotFxStr: 1f,
+                    rotFxLen: 0.22f,
 
                     sclSpring: 1f,
                     sclDamping: 0.67f,
@@ -262,9 +324,9 @@ namespace AniMorph
 
             #region Chest
 
-            ConfigDic.Add(Body.Chest,
+            ConfigDic.Add(Body.Ribcage,
                 new(
-                    body: Body.Chest,
+                    body: Body.Ribcage,
                     config: Config,
                     order: 8000,
                     effect: Effect.Pos | Effect.Rot,
@@ -287,7 +349,7 @@ namespace AniMorph
                     rotSpring: 0.6f,
                     rotDamping: 1f,
                     rotRate: 3f,
-                    rotFx: PosFx.None,
+                    rotFx: RotFx.None,
                     rotFxStr: 1f,
                     rotFxLen: 0.22f,
 
@@ -346,7 +408,7 @@ namespace AniMorph
                     rotSpring: 0.6f,
                     rotDamping: 0.7f,
                     rotRate: 3f,
-                    rotFx: PosFx.None,
+                    rotFx: RotFx.None,
                     rotFxStr: 0.67f,
                     rotFxLen: 0.167f,
 
@@ -405,7 +467,7 @@ namespace AniMorph
                     rotSpring: 0.67f,
                     rotDamping: 1f,
                     rotRate: 3f,
-                    rotFx: PosFx.None,
+                    rotFx: RotFx.None,
                     rotFxStr: 1f,
                     rotFxLen: 0.11f,
 
@@ -433,9 +495,9 @@ namespace AniMorph
 
             #region Thighs
 
-            ConfigDic.Add(Body.Thighs,
+            ConfigDic.Add(Body.Leg,
                 new(
-                    body: Body.Thighs,
+                    body: Body.Leg,
                     config: Config,
                     order: 4000,
                     effect: Effect.Pos,
@@ -458,7 +520,7 @@ namespace AniMorph
                     rotSpring: 0.5f,
                     rotDamping: 1f,
                     rotRate: 3f,
-                    rotFx: PosFx.None,
+                    rotFx: RotFx.None,
                     rotFxStr: 1f,
                     rotFxLen: 0.167f,
 
@@ -536,6 +598,11 @@ namespace AniMorph
                         kv.Value.Effects.Value &= ~effect;
                     }
                 }
+
+                if ((kv.Value.PosFx.Value & PosFx.Auto) != 0)
+                {
+                    kv.Value.PosFx.Value = PosFx.Auto;
+                }
             }
         }
 
@@ -562,12 +629,42 @@ namespace AniMorph
             //Cheeks,
             Head,
             Shoulders,
-            Chest,
+            Ribcage,
             Breast,
             //Tummy,
             Pelvis,
-            Thighs,
+            Leg,
         }
+
+        internal enum IK_BodyPart
+        {
+            None      = -1,
+            Core      = 0,
+            ShoulderL = 1,
+            ShoulderR = 2,
+            HipL      = 3,
+            HipR      = 4,
+            HandL     = 5,
+            HandR     = 6,
+            FeetL     = 7,
+            FeelR     = 8
+        }
+
+        [Flags]
+        public enum IK_BodyPartMask
+        {
+            None      = 0,
+            Core      = 1 << 0,
+            ShoulderL = 1 << 1,
+            ShoulderR = 1 << 2,
+            HipL      = 1 << 3,
+            HipR      = 1 << 4,
+            HandL     = 1 << 5,
+            HandR     = 1 << 6,
+            FeetL     = 1 << 7,
+            FeelR     = 1 << 8
+        }
+
 
         [Flags]
         public enum Axis
@@ -621,6 +718,11 @@ namespace AniMorph
             Freeze = 1 << 0,
             Slow = 1 << 1,
             Impulse   = 1 << 2,
+
+            // TODO.
+            Mixed = 1 << 3,
+            // Editor's choice. Get what I like.
+            Auto = 1 << 4,
         }
         [Flags]
         public enum RotFx
@@ -651,6 +753,8 @@ namespace AniMorph
             Delta    = (1 << 1),
             Damping  = (1 << 2),
         }
+
+
 
         public class ConfigType
         {
@@ -695,7 +799,7 @@ namespace AniMorph
                 float? rotDamping = null,
                 float? rotRate = null,
 
-                PosFx? rotFx = null,
+                RotFx? rotFx = null,
                 float? rotFxStr = null,
                 float? rotFxLen = null,
 
@@ -818,14 +922,14 @@ namespace AniMorph
                         "0 – stretches like a cotton candy\n" +
                         "1 – stretches like a jelly\n" +
                         "The balance between Spring and Damping is the main defining factor of the positional catch-up.",
-                   new AcceptableValueRange<float>(0f, 1f), new ConfigurationManagerAttributes { Order = order - 15, ShowRangeAsPercent = false }));
+                   new AcceptableValueRange<float>(0f, Ceiling), new ConfigurationManagerAttributes { Order = order - 15, ShowRangeAsPercent = false }));
 
                 PosDamping = config.Bind(name, "Position Damping", posDamping,
                     new ConfigDescription(
                         "0 – returns back like a jelly\n" +
                         "1 – returns back like a cotton candy\n" +
                         "The balance between Spring and Damping is the main defining factor of the positional catch-up.",
-                    new AcceptableValueRange<float>(0f, 1f), new ConfigurationManagerAttributes { Order = order - 20, ShowRangeAsPercent = false }));
+                    new AcceptableValueRange<float>(0f, Ceiling), new ConfigurationManagerAttributes { Order = order - 20, ShowRangeAsPercent = false }));
 
                 PosFx = config.Bind(name, "Position Fx", posFx,
                     new ConfigDescription(

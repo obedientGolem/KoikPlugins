@@ -14,7 +14,13 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 using static AniMorph.AniMorphPlugin;
-using static LBUtils.LBUtilsPlugin; 
+using static LBUtils.LBUtilsPlugin;
+
+#if VR
+using KK.RootMotion.FinalIK;
+#else
+using RootMotion.FinalIK;
+#endif
 
 namespace AniMorph
 {
@@ -263,16 +269,24 @@ namespace AniMorph
             // Requires atleast a frame wait because we are ahead of ABMX init, 3 for a better measurement.
             var count = 3;
             var endOfFrame = CoroutineUtils.WaitForEndOfFrame;
+            FullBodyBipedIK fbbik;
 
-            while (count-- > 0 || IsLagSpike || ChaControl.animBody == null)
+            while (count-- > 0 || IsLagSpike || ChaControl.objAnim == null || !TryGetFBBIK(ChaControl.objAnim, out fbbik))
             {
 #if DEBUG
                 AniMorphPlugin.Logger.LogDebug($"StartCo:deltaTime[{Time.deltaTime:F3}]");
 #endif
                 yield return endOfFrame;
             }
-            boneEffector = new AniMorphEffector(ChaControl);
+            boneEffector = new AniMorphEffector(ChaControl, fbbik);
             boneController.AddBoneEffect(boneEffector);
+
+
+            static bool TryGetFBBIK(GameObject gameObject, out FullBodyBipedIK fbbik)
+            {
+                fbbik = gameObject.GetComponent<FullBodyBipedIK>();
+                return fbbik != null;
+            }
         }
 
         private float _devMoveRadius = 1f / 3f;
@@ -443,7 +457,7 @@ namespace AniMorph
             // this class executes at 12200 which is far too late.
 
             foreach (var inst in _instances)
-                inst.boneEffector?.OnUpdate();
+                inst.boneEffector?.OnEarlyUpdate();
         }
 
         protected override void OnReload(GameMode currentGameMode)

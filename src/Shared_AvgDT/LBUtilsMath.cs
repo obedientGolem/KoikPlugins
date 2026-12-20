@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace LBUtils
 {
-    public class LBUtilsMath
+    public static class LBUtilsMath
     {
 #if KK
         public static Quaternion Normalize(Quaternion q)
@@ -25,5 +25,43 @@ namespace LBUtils
             return result;
         }
 #endif
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="x"></param>
+        /// <param name="y"></param>
+        /// <param name="z"></param>
+        /// <returns></returns>
+        public static Quaternion FastEuler(float x, float y, float z)
+        {
+            const float Deg2RadHalf = Mathf.Deg2Rad * 0.5f;
+
+            x *= Deg2RadHalf;
+            y *= Deg2RadHalf;
+            z *= Deg2RadHalf;
+
+#if KK
+            return Normalize(new Quaternion(x, y, z, 1f));
+#else
+            return new Quaternion(x, y, z, 1f).normalized;
+#endif
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="number"></param>
+        /// <returns></returns>
+        public static int GetPowerOfTwo(int number)
+        {
+            var result = 0;
+
+            while (number > 1)
+            {
+                number >>= 1;
+                result++;
+            }
+            return result;
+        }
     }
 }

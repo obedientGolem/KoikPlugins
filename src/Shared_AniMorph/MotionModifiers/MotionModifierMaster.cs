@@ -9,6 +9,12 @@ using static AniMorph.AniMorphEffector;
 using static AniMorph.MotionModifier;
 using static AniMorph.AniMorphPlugin;
 
+#if VR
+using KK.RootMotion.FinalIK;
+#else
+using RootMotion.FinalIK;
+#endif
+
 namespace AniMorph
 {
     /// <summary>
@@ -18,8 +24,8 @@ namespace AniMorph
     {
         private readonly MotionModifierSlave[] _slaves;
 
-        internal MotionModifierMaster(BaseConfig baseCfg, Transform master, MotionModifierSlave[] slaveModifiers) 
-            : base(baseCfg, master, null)
+        internal MotionModifierMaster(BaseConfig baseCfg, Transform master, MotionModifierSlave[] slaveModifiers, IKEffector ik_effector) 
+            : base(baseCfg, master, null, ik_effector)
         {
             _slaves = slaveModifiers;
         }
@@ -114,12 +120,9 @@ namespace AniMorph
             prev.posOffset = posOffset;
             prev.rotOffset = rotOffset;
             prev.sclOffset = sclOffset;
-
-
             // --- Update Slaves ---
 
-            var devPosOffsetRot = curr.rotCleanInv * posOffset;
-            posOffset = transform.TransformDirection(posOffset);
+            var globalPosOffset = transform.TransformDirection(posOffset);
 
             foreach (var slave in _slaves)
             {
@@ -133,12 +136,14 @@ namespace AniMorph
                     animSpeed:     animSpeed,
                     animSpeedInv:  animSpeedInv,
                     animSpeedF:    animSpeedF,
-                    parentPosOffset:     posOffset,
-                    parentPosOffsetRot:  devPosOffsetRot,
+                    parentPosLocal: posOffset,
+                    parentPosGlobal: globalPosOffset,
                     rotOffset:     rotOffset,
                     sclOffset:     sclOffset
                     );
             }
+
+            ik_offset?.Apply(globalPosOffset, freqStep);
 
             OnPostUpdateModifier(ref cfg, ref prev, ref curr, dt);
         }

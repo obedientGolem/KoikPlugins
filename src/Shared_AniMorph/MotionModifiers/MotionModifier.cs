@@ -1,6 +1,7 @@
 ﻿using ADV.Commands.Base;
 using KKABMX.Core;
 using LBUtils;
+using Shared_AniMorph;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,6 +15,12 @@ using static AniMorph.AniMorphPlugin;
 using static RootMotion.FinalIK.Grounding;
 using Axis = AniMorph.AniMorphPlugin.Axis;
 using Random = UnityEngine.Random;
+
+#if VR
+using KK.RootMotion.FinalIK;
+#else
+using RootMotion.FinalIK;
+#endif
 
 namespace AniMorph
 {
@@ -38,7 +45,8 @@ namespace AniMorph
         protected static readonly Effect[] effects = Enum.GetValues(typeof(Effect)) as Effect[];
 
         protected readonly Transform transform;
-        protected readonly Tethering tether;
+        protected readonly Transform centeredBone;
+        protected readonly Vector3 offsetFromCenter;
         protected readonly BoneModifierData abmxModifierData = new();
 
         // They say it's a generic micro optimization when you access those on every frame few+ times
@@ -59,6 +67,8 @@ namespace AniMorph
         protected Current current;
 
         private BoneController _boneController;
+
+        protected readonly IK_Offset ik_offset;
 
 
         private readonly float _baseScaleVolume;
@@ -84,7 +94,7 @@ namespace AniMorph
         #region Init
 
 
-        internal MotionModifier(BaseConfig baseCfg, Transform bone, Transform centeredBone)
+        internal MotionModifier(BaseConfig baseCfg, Transform bone, Transform centeredBone, IKEffector ik_effector)
         {
             if (bone == null) 
                 throw new ArgumentNullException(nameof(bone));
@@ -123,95 +133,24 @@ namespace AniMorph
 
             if (centeredBone != null)
             {
-                tether = new Tethering(centeredBone, prev.pos);
+                var offsetFromCenter = centeredBone.InverseTransformPoint(bone.position);
+                var divider = Mathf.Abs(offsetFromCenter.x) + Mathf.Abs(offsetFromCenter.z);
+                var result = divider == 0f ? (0f) : (offsetFromCenter.x / divider);
 
-                var localBonePosition = centeredBone.InverseTransformPoint(bone.position);
-                var divider = Mathf.Abs(localBonePosition.x) + Mathf.Abs(localBonePosition.z);
-                var result = divider == 0f ? (0f) : (localBonePosition.x / divider);
                 cfg.isLeftSide = result < 0f;
+
+                this.offsetFromCenter = offsetFromCenter;
+                this.centeredBone = centeredBone;
             }
             else
             {
                 cfg.isLeftSide = baseCfg.isLeft;
             }
 
-            // Skip mesh measurements
-            //if (bakedMesh == null || skinnedMesh == null) return;
-
-            //var vertices = bakedMesh.vertices;
-            //var triangles = bakedMesh.triangles;
-            //var t = skinnedMesh.transform;
-            //Ray[] rays = [
-            //    new Ray(bone.position, bone.position + bone.forward), 
-            //    new Ray(bone.position, bone.position - bone.forward), 
-            //    new Ray(bone.position, bone.position - bone.right), 
-            //    new Ray(bone.position, bone.position + bone.right)
-            //    ];
-
-            //float[] closestDist = [Mathf.Infinity, Mathf.Infinity, Mathf.Infinity, Mathf.Infinity];
-
-            //for (var i = 0; i < triangles.Length; i += 3)
-            //{
-            //    var v0 = t.TransformPoint(vertices[triangles[i]]);
-            //    var v1 = t.TransformPoint(vertices[triangles[i + 1]]);
-            //    var v2 = t.TransformPoint(vertices[triangles[i + 2]]);
-
-            //    for (var j = 0; j < rays.Length; j++)
-            //    {
-            //        var ray = rays[j];
-            //        if (IntersectRayTriangle(ray, v0, v1, v2, out var hitPoint))
-            //        {
-            //            var dist = Vector3.Distance(ray.origin, hitPoint);
-            //            if (dist < closestDist[j])
-            //            {
-            //                closestDist[j] = dist;
-            //            }
-            //        }
-            //    }
-            //}
-            //for (var i = 0; i < closestDist.Length; i++)
-            //{
-            //    if (closestDist[i] == Mathf.Infinity)
-            //    {
-            //        AniMorph.Logger.LogError($"{this.GetType().Name} couldn't find the intersection point[{i}].");
-            //    }
-            //}
-            //_height = closestDist[0] + closestDist[1];
-            //_width = closestDist[2] + closestDist[3];
-
-
-            //static bool IntersectRayTriangle(Ray ray, Vector3 v0, Vector3 v1, Vector3 v2, out Vector3 hitPoint)
-            //{
-            //    hitPoint = Vector3.zero;
-            //    Vector3 edge1 = v1 - v0;
-            //    Vector3 edge2 = v2 - v0;
-
-            //    Vector3 h = Vector3.Cross(ray.direction, edge2);
-            //    float a = Vector3.Dot(edge1, h);
-            //    if (Mathf.Abs(a) < Mathf.Epsilon)
-            //        return false; // Ray is parallel to triangle
-
-            //    float f = 1f / a;
-            //    Vector3 s = ray.origin - v0;
-            //    float u = f * Vector3.Dot(s, h);
-            //    if (u < 0f || u > 1f)
-            //        return false;
-
-            //    Vector3 q = Vector3.Cross(s, edge1);
-            //    float v = f * Vector3.Dot(ray.direction, q);
-            //    if (v < 0f || u + v > 1f)
-            //        return false;
-
-            //    // At this stage we can compute t to find out where the intersection point is on the line
-            //    float t = f * Vector3.Dot(edge2, q);
-            //    if (t >= 0f) // ray intersection
-            //    {
-            //        hitPoint = ray.origin + ray.direction * t;
-            //        return true;
-            //    }
-
-            //    return false; // Line intersection but not a ray intersection
-            //}
+            if (ik_effector != null)
+            {
+                ik_offset = new(ik_effector);
+            }
         }
 
         
@@ -221,7 +160,7 @@ namespace AniMorph
         #region Update Cycle
 
 
-        internal virtual void OnUpdate()
+        internal virtual void OnEarlyUpdate()
         {
             // Grab modified local orientations from previous frame,
             // local orientations are simple fields, extremely cheap to access.
@@ -272,9 +211,6 @@ namespace AniMorph
             if ((effects & Effect.Scl) != 0)
                 sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv, amplFactor, freqStep);
 
-            if ((effects & Effect.Tether) != 0)
-                rotOffset += tether.GetTetheringOffset(prev.vel, dt);
-
 
             var dotUp = Vector3.Dot(transform.up, Vector3.up);
             var dotR = Vector3.Dot(transform.right, Vector3.up);
@@ -322,6 +258,8 @@ namespace AniMorph
             prev.posOffset = posOffset;
             prev.rotOffset = rotOffset;
             prev.sclOffset = sclOffset;
+
+            ik_offset?.Apply(transform.TransformDirection(posOffset), freqStep);
 
             OnPostUpdateModifier(ref cfg, ref prev, ref curr, dt);
         }
@@ -553,70 +491,6 @@ namespace AniMorph
             prev.pos = currPos;
         }
 
-        //protected void UpdateVelocityShock(ref Config cfg, ref Current curr, ref Previous prev, float dt, float dtInv)
-        //{
-        //    // A simple velocity, based on movements of a transform without our interference.
-        //    var velDelta = curr.posCleanDelta - prev.posCleanDelta;
-
-        //    curr.velCleanDelta = velDelta;
-
-        //    if (curr.posFreeze || curr.posImpulse || curr.posBleed)
-        //        return;
-
-
-        //    // --- Shock detection --- 
-
-        //    var velDot = Vector3.Dot(velDelta, prev.velCleanDelta);
-
-        //    var velDeltaLen = velDelta.magnitude * dtInv;
-
-        //    var isDot = velDot < 0f;
-
-        //    if ((showDebug_2 & Effect.Pos) != 0)
-        //        AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – " +
-        //            $"UpdateVelocityShock: " +
-        //            $"velDot[{velDot:F5}] " +
-        //            $"velDeltaLen[{velDeltaLen:F3}] " +
-        //            $"velDot[{velDot:F3}] < 0 [{velDot < 0f}] " +
-        //            $"");
-        //    if ((advDebug_2 & Effect.Pos) != 0 && velDot < 0f)
-        //        Time.timeScale = 0f;
-
-        //    //if (velDeltaLen > cfg.posShockThreshold || (isDot && (velDeltaLen > cfg.posShockThreshold * OneThird)))
-        //    //{
-        //    //    //var shockPower = Mathf.Pow(Mathf.Sqrt(cleanVelDeltaSqrLen), 1.2f);
-        //    //    //velocity += cleanVelDelta.normalized * shockPower * shockFactor;
-
-        //    //    //prev.velocity += cleanVelDelta * cfg.posShockStr;
-        //    //    // Inverse target scale.
-        //    //    // TODO. Add pseudo vec2 option for thighs and such.
-        //    //    //prev.sclTarget = vecOne - (prev.sclTarget - vecOne);
-
-        //    //    //var fpsFactor = dtInv * (1f / 60f);
-        //    //    var animFactor = animLen; // * (1f / 2.25f); // * (fpsFactor * fpsFactor);
-        //    //    // TODO Add slowdown instead of freeze?
-        //    //    curr.posBleedTime = cfg.bleedLen * animFactor;
-        //    //    curr.posBleed = true;
-
-        //    //    //if (cleanVelDeltaLen > cfg.posFreezeThreshold || isDot)
-        //    //    //{
-        //    //        curr.posShockTime = cfg.freezeLen * animFactor;
-        //    //    curr.posShock = true;
-
-        //    //        //AniMorphPlugin.Logger.LogWarning($"[{transform.name}] " +
-        //    //        //    $"Freeze[{curr.shockTime:F4}]! scaleFactor[{scaleFactor:F3}] fpsFactor[{fpsFactor}] projectDot[{projectDot < 0f}]" +
-        //    //        //    $"");
-        //    //    //}
-        //    //    //else
-        //    //    //{
-
-        //    //    //    AniMorphPlugin.Logger.LogInfo($"[{transform.name}] " +
-        //    //    //        $"Shock[{curr.shockTime:F4}]! scaleFactor[{scaleFactor:F3}] fpsFactor[{fpsFactor}] projectDot[{projectDot < 0f}]" +
-        //    //    //        $"");
-        //    //    //}
-        //    //}
-        //}
-
 
         #endregion
 
@@ -649,7 +523,7 @@ namespace AniMorph
 
                 curr.noisePosDelta = new Vector3(noiseVec.x + freqStep, noiseVec.y + freqStep, noiseVec.z + freqStep);
 #if DEBUG
-                _dev.v1 = posDelta - oldPosDelta;
+                _dev.v1 = vec;
 #endif
             }
 
@@ -713,6 +587,43 @@ namespace AniMorph
 
             if((noiseType & NoiseType.Damping) != 0f)
             {
+                /*
+                 * TODO
+                 * Because Quaternion.Euler is quite expensive.
+                 * 
+                 * Option 1. Lighter but not much.
+                 * 
+                 * // 1. Generate smooth pseudo-random noise mapped to a specific angle
+        float time = Time.time * speed;
+        float noiseValue = Mathf.PerlinNoise(seedX + time, 0f); // Returns 0 to 1
+        float currentAngle = Mathf.Lerp(-maxAngle, maxAngle, noiseValue);
+
+        // 2. Choose a rotation axis (e.g., Vector3.up or a dynamically-noisy axis)
+        // For a multi-axis wobble, you can sample 3 noise channels for a vector axis:
+        float axisX = Mathf.PerlinNoise(seedX + time, 1f) - 0.5f;
+        float axisY = Mathf.PerlinNoise(seedY + time, 1f) - 0.5f;
+        float axisZ = Mathf.PerlinNoise(seedZ + time, 1f) - 0.5f;
+        Vector3 noiseAxis = new Vector3(axisX, axisY, axisZ).normalized;
+
+        // 3. Construct the Quaternion directly without Euler conversion
+        transform.rotation = Quaternion.AngleAxis(currentAngle, noiseAxis);
+                 * 
+                 * Option 2. Very light but will cause artifacts if values are too big, needs testing.
+                 * 
+                 * float t = Time.time * rotationSpeed;
+
+        // Generate small incremental delta angles for each axis from Perlin noise
+        float wx = (Mathf.PerlinNoise(seed + t, 0f) - 0.5f) * Time.deltaTime;
+        float wy = (Mathf.PerlinNoise(seed + t, 50f) - 0.5f) * Time.deltaTime;
+        float wz = (Mathf.PerlinNoise(seed + t, 100f) - 0.5f) * Time.deltaTime;
+
+        // Create a small incremental rotation quaternion using Axis-Angle or Delta magnitudes
+        // (A lightweight approximation for small angles:)
+        Quaternion deltaRot = new Quaternion(wx, wy, wz, 1.0f).normalized;
+
+        // Apply directly to current rotation
+        transform.rotation *= deltaRot;
+                 */
 #if DEBUG
                 var oldDampingF = dampingF;
 #endif
@@ -786,15 +697,13 @@ namespace AniMorph
                 if ((fx & PosFx.Impulse) != 0)
                 {
                     // TODO.
-                    // This non-normalized animSpeedFactor will result in an absolute wonder
+                    // This de-normalized animSpeedFactor will result in an absolute wonder
                     // for the Omega ADHD folks (anim speed > 3, aka non-native in game), too bad.
                     var f = velF * fx_str * (animSpeedF * 2f);
-                    var f1 = 1f + f;
-                    var f2 = f * f;
 
-                    // vel + (dampingF + springF) * f
-                    // It removes from velocity damping with coef (1 - f) and adds extra spring with coef (f).
-                    vel += (dampingF * f2) + (springF * f1);
+                    // Velocity already contains Damping and Spring at this moment,
+                    // we apply coefficients with that in mind.
+                    vel += (dampingF * (f * f)) + (springF * f);
 
                     if (_dev.state_5)
                         accelRate *= 1f + f;
@@ -803,7 +712,7 @@ namespace AniMorph
 
                 if ((showDebug_2 & Effect.Pos) != 0)
                     AniMorphPlugin.Logger.LogInfo($"[{transform.name}] – GetPosOffset: " +
-                                    $"Reverse Moment! " +
+                        $"Reverse Moment! " +
                         $"lenF[{velF * animSpeedInv:F2})] " +
                         $"velF[{velF:F2}] " +
                         $"animSpeedF[{animSpeedF:F2}]" +
@@ -879,6 +788,46 @@ namespace AniMorph
 #endif
             return result;
         }
+
+
+        #endregion
+
+
+        #region Tethering
+
+
+        protected Vector3 GetTether(Vector3 velOffset)
+        {
+            return vecZero;
+            /*
+             * Quaternion.Inverse() - extremely cheap in Unity.
+             * Quaternion.Euler() - ~6 trig + ~40 basic operands.
+             * Quaternion.AngleAxis() - ~2 trig + ~10 basic operands.
+             * Quaternion.Multiply - ~30 basic operands.
+             */
+
+
+            velOffset = centeredBone.InverseTransformDirection(transform.TransformDirection(velOffset));
+
+            var rotVec = new Vector3(
+                velOffset.z + velOffset.y,
+                -velOffset.x,
+                velOffset.x
+                );
+
+            var sqrLen = rotVec.sqrMagnitude;
+
+            if (sqrLen > ((45f * Mathf.Deg2Rad) * (45f * Mathf.Deg2Rad)))
+            {
+                rotVec *= ((1f / Mathf.Sqrt(sqrLen)) * (45f * Mathf.Deg2Rad));
+            }
+
+
+
+
+        }
+
+
 
 
         #endregion
@@ -1088,7 +1037,6 @@ namespace AniMorph
 
                 var dampingF = prevTorque * -((cfg.rotDampingBase + (cfg.rotDampingScl * angF)) * dt);
 
-
                 if ((noiseType & NoiseType.Damping) != 0f)
                 {
                     var noiseVec = curr.noiseRotDamp;
@@ -1121,14 +1069,15 @@ namespace AniMorph
                 // Progress smoothing via smooth step might be not optimal for this case.
                 if (fx == RotFx.Impulse)
                 {
-                    var f1 = SmoothStepN(fx_t);
-                    var f1f = f1 * angF * fx_str;
+                    var f = SmoothStepN(fx_t) * angF * fx_str;
+                    var f1 = 1f + f;
+                    var f2 = (1f - f) * (1f - f);
 
-                    dampingF *= 1f - f1;
-                    accel *= 1f + f1f;
+                    accel *= f1;
+                    dampingF *= f2;
 
-                    if (_dev.state_5)
-                        rotRate *= 1f + f1f;
+                    //if (_dev.state_5)
+                    //    rotRate *= f1;
                 }
                 else if (fx == RotFx.Wobble)
                 {
@@ -1187,17 +1136,17 @@ namespace AniMorph
 
                             if (fx == RotFx.Impulse)
                             {
-                                curr.rotFxAuxQue = _dev.rotFxAux;
-                                var f = angF * fx_str * animSpeedF;
+                                curr.rotFxAuxQue = FxAux.None;
+                                var f = angF * fx_str;
 
-                                torque += -dampingF + (accel * f);
+                                torque += (-dampingF * (f * f)) + (accel * f);
 
-                                if (_dev.state_5)
-                                    rotRate *= 1f + f;
+                                //if (_dev.state_5)
+                                //    rotRate *= 1f + f;
                             }
                             else if (fx == RotFx.Wobble)
                             {
-                                curr.rotFxAuxQue = _dev.rotFxAux;
+                                curr.rotFxAuxQue = FxAux.Stabilize;
 
                                 var f = angF * fx_str * animSpeedF * 2f;
 
@@ -1281,10 +1230,12 @@ namespace AniMorph
                     }
                     else if (fx == RotFx.Impulse)
                     {
-                        var f = SmoothStepN(fx_t) * angF_velF * fx_str * animSpeedF;
+                        var f = SmoothStepN(fx_t) * angF * fx_str;
+                        var f1 = 1f + f;
+                        var f2 = (1f - f) * (1f - f);
 
                         AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetRotOffset: " +
-                            $"Impact[t({fx_t:F2} - {curr.rotFxTime:F2}), f({f:F2}) angF({angF:F2}) angF_velF({angF_velF:F2}) rRate({rotRate:F2})] {auxFxLog}");
+                            $"Impact[t({fx_t:F2} - {curr.rotFxTime:F2}), f({f:F2}), f1({f1:F2}), f2({f2:F2}), angF({angF:F2}), angF_velF({angF_velF:F2}), rRate({rotRate:F2})] {auxFxLog}");
                     }
                     else if (fx == RotFx.Wobble)
                     {
@@ -2095,7 +2046,6 @@ namespace AniMorph
             
 
             previous.Clear(bone);
-            tether?.Clear();
 
             if (_abmxModifier == null)
             {
@@ -2204,12 +2154,19 @@ namespace AniMorph
             // --- Position sub effects ---
 
             var posFx = pluginConfig.PosFx.Value;
-            var forbidPosFx = baseCfg.forbidPosFx;
 
-            foreach (var fx in posFxValues)
+            if (posFx == PosFx.Auto)
             {
-                if ((forbidPosFx & fx) != 0)
-                    posFx &= ~fx;
+                posFx = baseCfg.posFxAutoChoice;
+            }
+            else
+            {
+                var forbiddenFx = baseCfg.posFxForbidden;
+                foreach (var fx in posFxValues)
+                {
+                    if ((forbiddenFx & fx) != 0)
+                        posFx &= ~fx;
+                }
             }
             cfg.posFx = posFx;
             cfg.posFxStr = pluginConfig.PosFxStr.Value;
@@ -2255,7 +2212,7 @@ namespace AniMorph
                 // --- Rotational sub effects ---
 
                 var rotFx = pluginConfig.RotFx.Value;
-                var forbidRotFx = baseCfg.forbidRotFx;
+                var forbidRotFx = baseCfg.rotFxForbidden;
 
                 foreach (var fx in rotFxValues)
                 {
@@ -2277,13 +2234,13 @@ namespace AniMorph
                 cfg.sclPreserveVolume = pluginConfig.SclPreserveVol.Value;
             }
 
-            if (isTether && tether != null)
-            {
-                tether.multiplier = -1000 * pluginConfig.TetherFactor.Value;
-                tether.frequency = pluginConfig.TetherFreq.Value;
-                tether.damping = pluginConfig.TetherDamp.Value;
-                tether.maxAngle = pluginConfig.TetherMaxDeg.Value;
-            }
+            //if (isTether && tether != null)
+            //{
+            //    tether.multiplier = -1000 * pluginConfig.TetherFactor.Value;
+            //    tether.frequency = pluginConfig.TetherFreq.Value;
+            //    tether.damping = pluginConfig.TetherDamp.Value;
+            //    tether.maxAngle = pluginConfig.TetherMaxDeg.Value;
+            //}
 
             if (isRotOffset)
             {
@@ -2427,6 +2384,30 @@ namespace AniMorph
 
             cfg.noiseFreq = (float)Math.Round(GlobalNoiseFreq.Value * Random.Range(0.85f, 1.15f), 2);
 
+
+            if (ik_offset != null)
+            {
+                var ikBodyPart = baseCfg.ik_posOffsetBodyPart;
+                var auxCfg = ikBodyPart switch
+                {
+                    IK_BodyPart.Core => AuxConfig.IK_PosOffset_Core,
+                    IK_BodyPart.ShoulderL => AuxConfig.IK_PosOffset_ShoulderL,
+                    IK_BodyPart.ShoulderR => AuxConfig.IK_PosOffset_ShoulderR,
+                    IK_BodyPart.HipL => AuxConfig.IK_PosOffset_HipL,
+                    IK_BodyPart.HipR => AuxConfig.IK_PosOffset_HipR,
+                    IK_BodyPart.HandL => AuxConfig.IK_PosOffset_HandL,
+                    IK_BodyPart.HandR => AuxConfig.IK_PosOffset_HandR,
+                    IK_BodyPart.FeetL => AuxConfig.IK_PosOffset_FeetL,
+                    IK_BodyPart.FeelR => AuxConfig.IK_PosOffset_FeetR,
+                    _ => throw new NotImplementedException(nameof(ikBodyPart))
+                };
+
+                ik_offset.OnSettingChanged(
+                    ((int)IK_PosOffset.Value & (1 << (int)ikBodyPart)) != 0,
+                    auxCfg
+                    );
+            }
+
             Reset();
             OnSetClothesState(body, chara);
                         
@@ -2503,7 +2484,7 @@ namespace AniMorph
 
                 if (!activeSlot) continue;
 
-                slotList.Add(GetPower((int)enumValue));
+                slotList.Add(LBUtilsMath.GetPowerOfTwo((int)enumValue));
             }
 
             foreach (var slot in slotList)
@@ -2619,18 +2600,6 @@ namespace AniMorph
             }
         }
 
-        // Find what power of 2 the number is.
-        private int GetPower(int number)
-        {
-            var result = 0;
-
-            while (number > 1)
-            {
-                number >>= 1;
-                result++;
-            }
-            return result;
-        }
 
 
         #endregion

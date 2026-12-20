@@ -15,6 +15,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)AniMorphEffector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AniMorphHooks.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AniMorphBaseProcessHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AniMorphXml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)MotionModifiers\IK_Offset.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MotionModifiers\MotionModifierSlaveMaster.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MotionModifiers\Effects\Tethering.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MotionModifiers\MotionModifier.cs" />

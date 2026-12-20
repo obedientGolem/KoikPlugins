@@ -11,6 +11,12 @@ using static AniMorph.AniMorphPlugin;
 using static AniMorph.MotionModifier;
 using static Illusion.Utils;
 
+#if VR
+using KK.RootMotion.FinalIK;
+#else
+using RootMotion.FinalIK;
+#endif
+
 namespace AniMorph
 {
     internal class MotionModifierSlave : MotionModifier
@@ -18,9 +24,8 @@ namespace AniMorph
         protected /*readonly*/ bool _masterIsParent;
         protected Vector3 _localVecToMaster;
         protected readonly Transform _master;
-        protected bool devRotatedPosOffset;
 
-        internal MotionModifierSlave(BaseConfig baseCfg, Transform slave, Transform master) : base(baseCfg, slave, master)
+        internal MotionModifierSlave(BaseConfig baseCfg, Transform slave, Transform master, IKEffector ik_effector) : base(baseCfg, slave, master, ik_effector)
         {
             _master = master;
 
@@ -48,7 +53,7 @@ namespace AniMorph
 
             float dt, float dtInv, float animSpeed, float animSpeedInv, float animSpeedF,
 
-            Vector3 parentPosOffset, Vector3 parentPosOffsetRot, Vector3 rotOffset, Vector3 sclOffset
+            Vector3 parentPosLocal, Vector3 parentPosGlobal, Vector3 rotOffset, Vector3 sclOffset
             )
         {
             if (!active) return;
@@ -61,6 +66,7 @@ namespace AniMorph
             var effects = cfg.effects;
 
             var posOffset = vecZero;
+            var parentPosOffset = parentPosGlobal;
 
 
             // --- Inherit offsets ---
@@ -71,10 +77,10 @@ namespace AniMorph
             {
                 //parentPosOffset *= cfg.inheritPosF;
 
-                if (devRotatedPosOffset)
-                    parentPosOffset = transform.rotation * parentPosOffsetRot;
-                else
-                    parentPosOffset = transform.InverseTransformDirection(parentPosOffset);
+                //if (devRotatedPosOffset)
+                //    parentPosOffset = transform.rotation * parentPosOffsetRot;
+                //else
+                    parentPosOffset = transform.InverseTransformDirection(parentPosGlobal);
 
                 // A simple trick, works only with bones that constitute one skeletal mass, 
                 // e.g. between the bones of ribcage.
@@ -106,7 +112,6 @@ namespace AniMorph
             // --- Update Offsets ---
 
             UpdatePosTracking(ref prev, ref curr, dtInv);
-            //UpdateVelocityShock(ref cfg, ref curr, ref prev, dt, dtInv);
 
             if ((effects & Effect.Pos) != 0)
                 posOffset = GetPosOffset(ref cfg, ref curr, ref prev, dt, dtInv, animSpeed, animSpeedInv, animSpeedF, amplFactor, freqStep);
@@ -121,8 +126,8 @@ namespace AniMorph
                 sclOffset = GetSquashOffsetEx(ref cfg, ref curr, ref prev, dt, dtInv, amplFactor, freqStep);
 
             if ((effects & Effect.Tether) != 0)
-                rotOffset += tether.GetTetheringOffset(prev.vel, dt);
-            
+                rotOffset += GetTetherSlave(parentPosLocal, rotOffset);
+                        
 
             // --- Update Dots ---
             
@@ -168,6 +173,8 @@ namespace AniMorph
                     $"posOffset({posOffset.x:F3},{posOffset.y:F3},{posOffset.z:F3}) " +
                     $"");
 
+            ik_offset?.Apply(transform.TransformDirection(posOffset), freqStep);
+
             OnPostUpdateModifier(ref cfg, ref prev, ref curr, dt);
 
         }
@@ -180,6 +187,42 @@ namespace AniMorph
             if (_master == null) return;
 
             _localVecToMaster = transform.InverseTransformPoint(_master.position);
+        }
+
+
+        private float _devTetherF = 1f;
+
+        private Vector3 GetTetherSlave(Vector3 velOffset, Vector3 parentRotOffset)
+        {
+            /*
+             * Quaternion.Inverse() - extremely cheap in Unity.
+             * Quaternion.Euler() - ~6 trig + ~40 basic operands.
+             * Quaternion.AngleAxis() - ~2 trig + ~10 basic operands.
+             * Quaternion.Multiply - ~30 basic operands.
+             */
+
+            velOffset *= _devTetherF;
+
+            var rotVec = new Vector3(
+                velOffset.z + velOffset.y,
+                -velOffset.x,
+                velOffset.x
+                );
+
+            //var sqrLen = rotVec.sqrMagnitude;
+
+            //if (sqrLen > ((45f * Mathf.Deg2Rad) * (45f * Mathf.Deg2Rad)))
+            //{
+            //    rotVec *= ((1f / Mathf.Sqrt(sqrLen)) * (45f * Mathf.Deg2Rad));
+            //}
+
+            if ((showDebug_1 & Effect.Tether) != 0)
+                AniMorphPlugin.Logger.LogDebug($"[{transform.name}] – GetTether: " +
+                $"velOffset({velOffset.x:F2}, {velOffset.y:F2}, {velOffset.z:F2}) " +
+                $"parentRotOffset({parentRotOffset.x:F2}, {parentRotOffset.y:F2}, {parentRotOffset.z:F2}) " +
+                $"");
+
+            return rotVec;
         }
     }
 }

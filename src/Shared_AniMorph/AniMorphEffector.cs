@@ -1,7 +1,11 @@
 ﻿using ADV.Commands.Base;
 using KKABMX.Core;
 using KKAPI.Studio;
+#if VR
+using KK.RootMotion.FinalIK;
+#else
 using RootMotion.FinalIK;
+#endif
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,21 +72,28 @@ namespace AniMorph
         private const string ButtR  = "cf_s_siri_R";         // Reset by the HScene xyz(true, true, true)
 
         // --- Legs ---
+        // For Tethering based on waist02 movements.
+        // Rot (main, aux, aux), rot noise (little?, full, full)
+        //private const string Thigh0R = "cf_j_thigh00_R";
         private const string Thigh1R = "cf_s_thigh01_R";
         private const string Thigh2R = "cf_s_thigh02_R";
         private const string Thigh3R = "cf_s_thigh03_R";
-        private const string CalfR   = "cf_s_leg02_R";
+        // For Tethering + Y offset based on waist02 movements.
+        // Rot (main, aux, aux), rot noise (little?, full, full)
+        //private const string Leg1_R  = "cf_j_leg01_R";
+        private const string Leg2_R  = "cf_s_leg02_R";
+
 
         private const string Thigh1L = "cf_s_thigh01_L";
         private const string Thigh2L = "cf_s_thigh02_L";
         private const string Thigh3L = "cf_s_thigh03_L";
-        private const string CalfL   = "cf_s_leg02_L";
+        private const string Leg2_L  = "cf_s_leg02_L";
 
 
         private readonly ChaControl _chara;
 
         //private readonly Dictionary<string, BoneData> _mainDic = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, MotionModifier> _mainDic = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, MotionModifier> _mainDic = [with(StringComparer.Ordinal)];
 
         private readonly List<string> _effectsToReturn = [];
         private readonly List<MotionModifier> _effectsToUpdate = [];
@@ -151,29 +162,33 @@ namespace AniMorph
                 ),
             new (
                 name:           Arm1L,
-                allowedEffects: Effect.Pos,
+                allowedEffects: Effect.Pos | Effect.Rot,
                 posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
                 posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
-                isLeft: true
+                isLeft: true,
+                rotApplication: new Vector3(1f, 0f, 0f)       
                 ),
             new (
                 name:           Arm1R,
-                allowedEffects: Effect.Pos,
+                allowedEffects: Effect.Pos | Effect.Rot,
                 posAppPositive: new Vector3(TwoThirds, TwoThirds, 1f),
-                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds)
+                posAppNegative: new Vector3(TwoThirds, TwoThirds, TwoThirds),
+                rotApplication: new Vector3(1f, 0f, 0f)
                 ),
             new (
                 name:           Arm2L,
-                allowedEffects: Effect.Pos,
+                allowedEffects: Effect.Pos | Effect.Rot,
                 posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
                 posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
-                isLeft: true
+                isLeft: true,
+                rotApplication: new Vector3(1f, 0f, 0f)
                 ),
             new (
                 name:           Arm2R,
-                allowedEffects: Effect.Pos,
+                allowedEffects: Effect.Pos | Effect.Rot,
                 posAppPositive: new Vector3(0.5f, 0.5f, 0.5f),
-                posAppNegative: new Vector3(0.5f, 0.5f, 0.5f)
+                posAppNegative: new Vector3(0.5f, 0.5f, 0.5f),
+                rotApplication: new Vector3(1f, 0f, 0f)
                 ),
             new (
                 name:           Arm3L,
@@ -218,25 +233,15 @@ namespace AniMorph
             new (
                 name:           Bust1L,
                 allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.Tether | Effect.PosOffset | Effect.RotOffset | Effect.SclOffset,
-                inheritEffects: Effect.None,
                 posAppPositive: new Vector3(TwoThirds, 1f, 1f),
                 posAppNegative: new Vector3(1f, 1f, 0f),
-                isLeft: true,
-                velSpringScl: 1f,
-                velDampingScl: TwoThirds
-                //rotSpringScl: 1f,
-                //rotDampingScl: 0.25f
+                isLeft: true
                 ),
             new (
                 name:           Bust1R,
                 allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.Tether | Effect.PosOffset | Effect.RotOffset | Effect.SclOffset,
-                inheritEffects: Effect.None,
                 posAppPositive: Vector3.one,
-                posAppNegative: new Vector3(TwoThirds, 1f, 0f),
-                velSpringScl: 1f,
-                velDampingScl: TwoThirds
-                //rotSpringScl: 1f,
-                //rotDampingScl: 0.25f
+                posAppNegative: new Vector3(TwoThirds, 1f, 0f)
                 ),
 
             // Those 2 inherit position directly from Neck_J transform, which is a part of ribcage tandem.
@@ -259,119 +264,6 @@ namespace AniMorph
                 ),
 
             ];
-        ///*
-        // * Master, [ Slave1 ]
-        // *         [ Slave2 ]
-        // *         [ Slave3(SlaveMaster, has own slaves), SlaveMaster's Slave1, SlaveMaster's Slave2]
-        // */
-        //private readonly Dictionary<BaseConfig, BaseConfig[][]> _advMasterSlaveInitDic = new()
-        //{
-        //    {
-        //        new (
-        //            name:           Spine2,
-        //            allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-        //            noiseRotF: new Vector3(1f, 1f, TwoThirds),
-        //            noiseRotCfg: 5f
-
-        //            ),
-        //            [
-        //                [
-        //                    new (
-        //                        name:           Spine1,
-        //                        allowedEffects: Effect.None,
-        //                        inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-        //                        posAppPositive: new Vector3(1f, 1f, 1f),
-        //                        posAppNegative: Vector3.one,
-        //                        noiseRotF: new Vector3(1f, 1f, OneThird)
-        //                        ),
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           Spine3,
-        //                        allowedEffects: Effect.None,
-        //                        inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-        //                        posAppPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds), // new Vector3(TwoThirds, OneThird, OneThird),
-        //                        posAppNegative: new Vector3(TwoThirds, 1f, OneThird)  // new Vector3(TwoThirds, TwoThirds, OneThird),
-        //                        )
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           Neck_J,
-        //                        allowedEffects: Effect.Rot,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: new Vector3(TwoThirds, 1f, 1f),
-        //                        posAppNegative: new Vector3(TwoThirds, 1f, 1f),
-        //                        noiseRotF:      new Vector3(1f, 1f, TwoThirds),
-        //                        noiseRotCfg:    (5f * 1.5f),
-        //                        inheritPosF:    TwoThirds
-        //                        )
-        //                ],
-        //                [
-        //                    new(
-        //                        name:           ShldrL,
-        //                        allowedEffects: Effect.Pos,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: new Vector3(OneThird, 1f + OneThird, 1f),
-        //                        posAppNegative: new Vector3(OneThird, TwoThirds, 1f),
-        //                        inheritPosF:    TwoThirds,
-        //                        posSpringCfg:         OneThird,
-        //                        isLeft: true
-
-        //                        ),
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           ShldrR,
-        //                        allowedEffects: Effect.Pos,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: new Vector3(OneThird, 1f + OneThird, 1f),
-        //                        posAppNegative: new Vector3(OneThird, TwoThirds, 1f),
-        //                        inheritPosF:    TwoThirds,
-        //                        posSpringCfg:   OneThird
-
-        //                        ),
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           Arm1L,
-        //                        allowedEffects: Effect.Pos,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: new Vector3(1f + OneThird, OneThird, 1f),
-        //                        posAppNegative: new Vector3(TwoThirds, TwoThirds, OneThird),
-        //                        inheritPosF:    OneThird,
-        //                        posSpringCfg:   OneThird,
-        //                        isLeft: true
-        //                        ),
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           Arm1R,
-        //                        allowedEffects: Effect.Pos,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: new Vector3(TwoThirds, OneThird, 1f),
-        //                        posAppNegative: new Vector3(1f + OneThird, TwoThirds, OneThird),
-        //                        inheritPosF:    OneThird,
-        //                        posSpringCfg:   OneThird
-        //                        ),
-        //                ],
-        //                [
-        //                    new (
-        //                        name:           Bust,
-        //                        allowedEffects: Effect.Pos | Effect.Rot,
-        //                        inheritEffects: Effect.Pos | Effect.Rot,
-        //                        posAppPositive: Vector3.one,
-        //                        posAppNegative: new Vector3(1f, 1f, 0f),
-        //                        rotApplication: new Vector3(1f, 1f, 1f),
-        //                        posSpringCfg: OneThird,
-        //                        rotSpringCfg: OneThird,
-        //                        noisePosCfg: 0.5f,
-        //                        noiseRotCfg: 0.5f
-
-        //                        ),
-        //                ]
-        //    ]
-        //    },
-        //};
 
         private readonly Dictionary<BaseConfig, BaseConfig[]> _masterSlaveInitDic = new()
         {
@@ -379,9 +271,10 @@ namespace AniMorph
                 new (
                     name:           Spine2,
                     allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl,
-
                     noiseRotF: new Vector3(1f, 1f, TwoThirds),
-                    noiseRotCfg: 1f
+
+
+                    posFxAutoChoice: PosFx.Impulse
                     ),
                     [
                         new (
@@ -392,10 +285,12 @@ namespace AniMorph
                             allowedEffects: Effect.Pos | Effect.Rot,
                             inheritEffects: Effect.Pos | Effect.Rot | Effect.Scl,
 
-                            posAppPositive: new Vector3(0.67f, 0.67f, 0f),
-                            posAppNegative: new Vector3(0.67f, 1f, 0f),
+                            posAppPositive: new Vector3(0.67f, 0.67f, 0.67f),
+                            posAppNegative: new Vector3(0.67f, 1f, 0.67f),
 
-                            forbidPosFx:    PosFx.Impulse | PosFx.Freeze
+
+                            posFxAutoChoice: PosFx.Impulse
+
 
 
                             ),
@@ -411,7 +306,7 @@ namespace AniMorph
                             posInhPositive: new Vector3(TwoThirds, TwoThirds, TwoThirds),
                             posInhNegative: new Vector3(TwoThirds, 1f, /*OneThird*/TwoThirds),
 
-                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
+                            posFxAutoChoice: PosFx.Impulse
                             ),
 
                         new (
@@ -426,33 +321,45 @@ namespace AniMorph
                             posInhNegative: new Vector3(1f, 1f, 1f),
 
                             noiseRotF:      new Vector3(1f, 1f, TwoThirds),
-                            noiseRotCfg:    1f,
                             initAnimRot:    true,
 
-                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
+                            posFxAutoChoice:   PosFx.Slow
                             ),
 
                         new(
                             name:           ShldrL_J,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos,
+
+                            posAppPositive: new Vector3(OneThird, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(OneThird, OneThird, OneThird),
 
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, TwoThirds, TwoThirds),
 
-                            isLeft: true
+                            isLeft: true,
+
+                            posFxAutoChoice: PosFx.None,
+
+                            ik_posOffsetBodyPart: IK_BodyPart.ShoulderL,
+                            ik_posOffsetWeight:   0.33f
                             ),
 
                         new (
                             name:           ShldrR_J,
-                            allowedEffects: Effect.None,
+                            allowedEffects: Effect.Pos,
                             inheritEffects: Effect.Pos,
+
+                            posAppPositive: new Vector3(OneThird, OneThird, TwoThirds),
+                            posAppNegative: new Vector3(OneThird, OneThird, OneThird),
 
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, TwoThirds, TwoThirds),
 
-                            velSpringScl: 1f,
-                            velDampingScl: 1f
+                            posFxAutoChoice: PosFx.None,
+
+                            ik_posOffsetBodyPart: IK_BodyPart.ShoulderR,
+                            ik_posOffsetWeight:   0.33f
                             ),
 
                         new (
@@ -467,7 +374,7 @@ namespace AniMorph
                             posInhPositive: new Vector3(1f, 1f, 1f),
                             posInhNegative: new Vector3(1f, 1f, OneThird),
 
-                            forbidPosFx:       PosFx.Impulse | PosFx.Slow | PosFx.Freeze
+                            posFxAutoChoice:      PosFx.Slow
                             ),
                     ]
             },
@@ -477,7 +384,7 @@ namespace AniMorph
                     allowedEffects: Effect.Pos | Effect.Rot,
                     //rotDampingScl: 0.25f,
 
-                    forbidRotFx: RotFx.Wobble
+                    rotFxForbidden: RotFx.Wobble
                     ),
                     [
                         new (
@@ -492,7 +399,10 @@ namespace AniMorph
 
                             overrideMasterIsParent: true,
 
-                            forbidPosFx:       PosFx.Impulse | PosFx.Freeze
+                            posFxForbidden: PosFx.Impulse | PosFx.Freeze,
+
+                            ik_posOffsetBodyPart: IK_BodyPart.Core,
+                            ik_posOffsetWeight:   0.67f
                             ),
                         new (
                             name:           ButtL,
@@ -538,7 +448,7 @@ namespace AniMorph
                             posAppPositive: new Vector3(OneThird, OneThird, TwoThirds),
                             posAppNegative: new Vector3(OneThird, 1f, TwoThirds),
 
-                            forbidRotFx: RotFx.Wobble
+                            rotFxForbidden: RotFx.Wobble
                             ),
                         new (
                             name:           Ana,
@@ -547,7 +457,7 @@ namespace AniMorph
                             posAppPositive: new Vector3(1f, 1f, 1f),
                             posAppNegative: Vector3.one,
 
-                            forbidRotFx: RotFx.Wobble
+                            rotFxForbidden: RotFx.Wobble
                             ),
 
 
@@ -568,7 +478,10 @@ namespace AniMorph
                             overrideMasterIsParent: true,
                             isLeft: true,
                             rotApplication: new Vector3(0f, 1f, 0f),
-                            rotFxStr: 1f
+                            rotFxStr: 1f,
+
+                            ik_posOffsetBodyPart: IK_BodyPart.HipL,
+                            ik_posOffsetWeight:   1f
                             ),
                         new (
                             name:           Thigh2L,
@@ -606,7 +519,7 @@ namespace AniMorph
                             rotFxStr: OneThird
                             ),
                         new (
-                            name:           CalfL,
+                            name:           Leg2_L,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.None,
 
@@ -617,6 +530,11 @@ namespace AniMorph
                             rotApplication: new Vector3(0f, 1f, 0f),
                             rotFxStr: 1f
                             ),
+
+                        //new (
+                        //    name:           Thigh0R,
+                        //    allowedEffects: Effect.Tether
+                        //    ),
                         new (
                             name:           Thigh1R,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
@@ -631,7 +549,10 @@ namespace AniMorph
                             dotScl_pos: new Vector3(0f, 0f, 0.0825f),
                             overrideMasterIsParent: true,
                             rotApplication: new Vector3(0f, 1f, 0f),
-                            rotFxStr: 1f
+                            rotFxStr: 1f,
+
+                            ik_posOffsetBodyPart: IK_BodyPart.HipR,
+                            ik_posOffsetWeight:   1f
                             ),
                         new (
                             name:           Thigh2R,
@@ -669,7 +590,7 @@ namespace AniMorph
                             rotFxStr: OneThird
                             ),
                         new (
-                            name:           CalfR,
+                            name:           Leg2_R,
                             allowedEffects: Effect.Pos | Effect.Rot | Effect.Scl | Effect.RotOffset | Effect.SclOffset,
                             inheritEffects: Effect.None,
 
@@ -756,12 +677,8 @@ namespace AniMorph
         #region Init
 
 
-        internal AniMorphEffector(ChaControl chara)
+        internal AniMorphEffector(ChaControl chara, FullBodyBipedIK fbbik)
         {
-            var fbbik = chara.objAnim.GetComponent<FullBodyBipedIK>();
-
-            if (fbbik == null) throw new NullReferenceException(nameof(fbbik));
-
             _chara = chara;
             _animator = chara.animBody;
             _ikSolver = fbbik.solver;
@@ -834,6 +751,10 @@ namespace AniMorph
                 _bodyPartSizeDic.Add(keyValuePair.Key, bodyPartScale);
             }
 
+
+            // --- Init ---
+            // --- Single Bones ---
+
             foreach (var baseCfg in _soloInitList)
             {
                 if (!boneLookup.TryGetValue(baseCfg.name, out var boneTransform))
@@ -846,12 +767,16 @@ namespace AniMorph
                 if (centeredBone != string.Empty && !boneLookup.TryGetValue(centeredBone, out centeredBoneTransform))
                     throw new Exception($"[{_chara.name}] Failed to find [{baseCfg.name}] bone, abort init.");
 
-                var modifier = new MotionModifier(baseCfg, boneTransform, centeredBoneTransform);
+                var modifier = new MotionModifier(baseCfg, boneTransform, centeredBoneTransform, Get_IK_Effector(baseCfg.ik_posOffsetBodyPart));
 
                 _effectsToReturn.Add(baseCfg.name);
                 _effectsToUpdate.Add(modifier);
                 _mainDic.Add(baseCfg.name, modifier);
             }
+
+
+            // --- Init ---
+            // --- Tandems ---
 
             foreach (var kv in _masterSlaveInitDic)
             {
@@ -860,9 +785,11 @@ namespace AniMorph
                 if (!boneLookup.TryGetValue(masterBaseCfg.name, out var masterTransform)) 
                     throw new Exception($"[{_chara.name}] Failed to find [{masterBaseCfg.name}] bone, abort init.");
                 
+
+                // --- Slaves ---
+
                 var slaveLen = kv.Value.Length;
                 var slaveModifiers = new MotionModifierSlave[slaveLen];
-
 
                 for (var i = 0; i < slaveLen; i++)
                 {
@@ -871,7 +798,7 @@ namespace AniMorph
                     if (!boneLookup.TryGetValue(slaveBaseCfg.name, out var slaveTransform))
                         throw new Exception($"[{_chara.name}]: Failed to find [{slaveBaseCfg.name}] bone, abort init.");
 
-                    var slaveModifier = new MotionModifierSlave(slaveBaseCfg, slaveTransform, masterTransform);
+                    var slaveModifier = new MotionModifierSlave(slaveBaseCfg, slaveTransform, masterTransform, Get_IK_Effector(slaveBaseCfg.ik_posOffsetBodyPart));
 
                     slaveModifiers[i] = slaveModifier;
                     
@@ -879,7 +806,10 @@ namespace AniMorph
                     _mainDic.Add(slaveBaseCfg.name, slaveModifier);
                 }
 
-                var masterModifier = new MotionModifierMaster(masterBaseCfg, masterTransform, slaveModifiers);
+
+                // --- Master ---
+
+                var masterModifier = new MotionModifierMaster(masterBaseCfg, masterTransform, slaveModifiers, Get_IK_Effector(masterBaseCfg.ik_posOffsetBodyPart));
 
                 _effectsToReturn.Add(masterBaseCfg.name);
                 _effectsToUpdate.Add(masterModifier);
@@ -895,67 +825,17 @@ namespace AniMorph
                     _                => string.Empty
                 };
             }
+            IKEffector Get_IK_Effector(IK_BodyPart ik_bodyPart)
+            {
+                if (ik_bodyPart != IK_BodyPart.None)
+                {
+                    var effector = _ikSolver.effectors[(int)ik_bodyPart];
 
-            //foreach (var kv in _advMasterSlaveInitDic)
-            //{
-            //    var masterBaseCfg = kv.Key;
-
-            //    if (!boneLookup.TryGetValue(masterBaseCfg.name, out var masterTransform)) continue;
-
-            //    var slaveLen = kv.Value.Length;
-
-            //    var slaveModifiers = new MotionModifierSlave[slaveLen];
-
-            //    for (var i = 0; i < slaveLen; i++)
-            //    {
-            //        var jLen = kv.Value[i].Length;
-            //        // Has own slaves
-            //        if (jLen > 1)
-            //        {
-            //            var slaveMasterBaseCfg = kv.Value[i][0];
-
-            //            if (!boneLookup.TryGetValue(slaveMasterBaseCfg.name, out var slaveMasterTransform)) continue;
-
-            //            var slaveSlaveModifiers = new MotionModifierSlave[jLen - 1];
-
-            //            for (var j = 1; j < jLen; j++)
-            //            {
-            //                var slaveSlaveBaseCfg = kv.Value[i][j];
-
-            //                if (!boneLookup.TryGetValue(slaveSlaveBaseCfg.name, out var slaveSlaveTransform)) continue;
-
-            //                var slaveSlaveModifier = new MotionModifierSlave(slaveSlaveBaseCfg, slaveSlaveTransform, slaveMasterTransform);
-            //                slaveSlaveModifiers[j - 1] = slaveSlaveModifier;
-
-            //                _mainDic.Add(slaveSlaveBaseCfg.name, slaveSlaveModifier);
-            //                _effectsToReturn.Add(slaveSlaveBaseCfg.name);
-
-            //            }
-
-            //            slaveModifiers[i] = new MotionModifierSlaveMaster(slaveMasterBaseCfg, slaveMasterTransform, masterTransform, slaveSlaveModifiers);
-
-            //            _mainDic.Add(slaveMasterBaseCfg.name, slaveModifiers[i]);
-            //            _effectsToReturn.Add(slaveMasterBaseCfg.name);
-            //        }
-            //        else
-            //        {
-            //            var simpleSlaveBaseCfg = kv.Value[i][0];
-
-            //            if (!boneLookup.TryGetValue(simpleSlaveBaseCfg.name, out var slaveTransform)) continue;
-
-            //            slaveModifiers[i] = new MotionModifierSlave(simpleSlaveBaseCfg, slaveTransform, masterTransform);
-
-            //            _mainDic.Add(simpleSlaveBaseCfg.name, slaveModifiers[i]);
-            //            _effectsToReturn.Add(simpleSlaveBaseCfg.name);
-            //        }
-            //    }
-
-            //    var masterModifier = new MotionModifierMaster(masterBaseCfg, masterTransform, slaveModifiers);
-
-            //    _effectsToUpdate.Add(masterModifier);
-            //    _effectsToReturn.Add(masterTransform.name);
-            //    _mainDic.Add(masterTransform.name, masterModifier);
-            //}
+                    if (effector != null && effector.positionWeight != 1f)
+                        return effector;
+                }
+                return null;
+            }
         }
 
 
@@ -965,13 +845,13 @@ namespace AniMorph
         #region Update Cycle
 
 
-        internal void OnUpdate()
+        internal void OnEarlyUpdate()
         {
             // Called on Update to sample states.
             _lateUpdated = false;
 
             foreach (var value in _mainDic.Values)
-                value.OnUpdate();
+                value.OnEarlyUpdate();
         }
         internal void OnLateUpdate()
         {
@@ -1148,8 +1028,8 @@ namespace AniMorph
 
             Neck_S or Neck_J or Head => Body.Head,
 
-            Bust or Spine1 or Spine2 or Spine3 => Body.Chest,
-            ShldrL_J or ShldrR_J => Body.Chest,
+            Bust or Spine1 or Spine2 or Spine3 => Body.Ribcage,
+            ShldrL_J or ShldrR_J => Body.Ribcage,
 
             ShldrL_S or Arm1L or Arm2L or Arm3L or FArm1L or FArm2L => Body.Shoulders,
             ShldrR_S or Arm1R or Arm2R or Arm3R or FArm1R or FArm2R => Body.Shoulders,
@@ -1158,8 +1038,8 @@ namespace AniMorph
 
             Waist1 or Waist2 or Kokan or Ana or ButtL or ButtR => Body.Pelvis,
 
-            Thigh1L or Thigh2L or Thigh3L or CalfL => Body.Thighs,
-            Thigh1R or Thigh2R or Thigh3R or CalfR => Body.Thighs,
+            Thigh1L or Thigh2L or Thigh3L or Leg2_L => Body.Leg,
+            Thigh1R or Thigh2R or Thigh3R or Leg2_R => Body.Leg,
 
             //Waist1 or Spine1 => Body.Tummy,
 
@@ -1248,8 +1128,9 @@ namespace AniMorph
                 Vector3 posInhPositive = new(),
                 Vector3 posInhNegative = new(),
 
-                PosFx forbidPosFx = PosFx.None,
-                RotFx forbidRotFx = RotFx.None,
+                PosFx posFxForbidden = PosFx.None,
+                PosFx posFxAutoChoice = PosFx.None,
+                RotFx rotFxForbidden = RotFx.None,
 
                 float velSpringBase = 1f,
                 float velSpringScl = 0.5f,
@@ -1265,7 +1146,7 @@ namespace AniMorph
                 //float rotAngleCfg = 1f,
                 float rotFxStr = 1f,
                 float rotFxLen = 1f,
-                
+
                 float sclSpringCfg = 1f,
                 float sclDampingCfg = 1f,
                 float sclRateCfg = 1f,
@@ -1286,7 +1167,12 @@ namespace AniMorph
 
                 bool initAnimRot = false,
 
-                bool allowNoise = true
+                bool allowNoise = true,
+
+                IK_BodyPart ik_posOffsetBodyPart = IK_BodyPart.None,
+                float ik_posOffsetWeight = 1f
+
+
                 )
             {
                 this.name = name;
@@ -1303,8 +1189,9 @@ namespace AniMorph
                 this.posInhPositive = (posInhPositive == Vector3.zero) ? Vector3.one : posInhPositive;
                 this.posInhNegative = (posInhNegative == Vector3.zero) ? Vector3.one : posInhNegative;
 
-                this.forbidPosFx    = forbidPosFx;
-                this.forbidRotFx    = forbidRotFx;
+                this.posFxForbidden  = posFxForbidden;
+                this.posFxAutoChoice = posFxAutoChoice;
+                this.rotFxForbidden  = rotFxForbidden;
 
                 this.velSpring      = velSpringBase;
                 this.velSpringScl   = velSpringScl;
@@ -1344,6 +1231,9 @@ namespace AniMorph
 
                 this.allowNoise = allowNoise;
 
+                this.ik_posOffsetBodyPart = ik_posOffsetBodyPart;
+                this.ik_posOffsetWeight = ik_posOffsetWeight;
+
             }
 
             internal readonly string name;
@@ -1357,8 +1247,9 @@ namespace AniMorph
             internal Vector3 posInhPositive;
             internal Vector3 posInhNegative;
 
-            internal PosFx forbidPosFx;
-            internal RotFx forbidRotFx;
+            internal PosFx posFxForbidden;
+            internal PosFx posFxAutoChoice;
+            internal RotFx rotFxForbidden;
 
             internal float velSpring;
             internal float velSpringScl;
@@ -1397,6 +1288,9 @@ namespace AniMorph
             internal bool initAnimRot;
 
             internal bool allowNoise;
+
+            internal IK_BodyPart ik_posOffsetBodyPart;
+            internal float ik_posOffsetWeight;
 
         }
 
